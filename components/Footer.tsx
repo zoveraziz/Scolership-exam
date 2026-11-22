@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Heart, Phone, Mail, MapPin } from "lucide-react";
+import { Heart, Phone, Mail, MapPin, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
 import { formatImageUrl } from "@/lib/imageUtils";
 
@@ -33,20 +33,20 @@ export default function Footer({ onNavClick }: FooterProps) {
   const waUrl = waNumber ? `https://wa.me/${waNumber.replace(/[^0-9]/g, "")}` : "";
 
   return (
-    <footer className="no-print bg-gray-950 text-gray-300 py-12 px-4 mt-auto border-t border-gray-800">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+    <footer className="no-print bg-slate-950 text-slate-300 py-14 px-4 mt-auto border-t border-slate-800/80 transition-colors">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 text-sm">
         {/* Brand */}
         <div className="space-y-4 md:col-span-2">
           <div className="flex items-center gap-4">
-            <div className="w-20 h-20 flex items-center justify-center shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 p-2 flex items-center justify-center shrink-0 shadow-inner">
               {logoUrl ? (
                 <img
                   src={formatImageUrl(logoUrl)}
                   alt="Logo"
-                  className="w-full h-full object-contain drop-shadow-md"
+                  className="w-full h-full object-contain drop-shadow"
                 />
               ) : (
-                <div className="w-full h-full bg-emerald-700 rounded-2xl flex items-center justify-center font-black text-2xl text-white">
+                <div className="w-full h-full bg-emerald-800 rounded-xl flex items-center justify-center font-black text-xl text-white">
                   {settings.SiteShortName || "SWF"}
                 </div>
               )}
@@ -55,12 +55,13 @@ export default function Footer({ onNavClick }: FooterProps) {
               <h4 className="text-white font-black text-lg md:text-xl leading-tight">
                 {settings.SiteName}
               </h4>
-              <p className="text-xs text-emerald-400 font-medium mt-0.5">
-                {settings.SiteTagline || "শিক্ষা, সেবা ও মেধা মূল্যায়নে অগ্রগামী"}
+              <p className="text-xs text-emerald-400 font-semibold mt-1 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>{settings.SiteTagline || "শিক্ষা, সেবা ও মেধা মূল্যায়নে অগ্রগামী"}</span>
               </p>
             </div>
           </div>
-          <p className="text-xs text-gray-400 max-w-sm leading-relaxed">
+          <p className="text-xs text-slate-400 max-w-sm leading-relaxed font-normal">
             প্রাথমিক ও মাধ্যমিক স্তরের শিক্ষার্থীদের মেধা বিকাশ, শিক্ষা বৃত্তি এবং সমাজকল্যাণে নিবেদিত এক বিশ্বস্ত নাম। মেধার সর্বোচ্চ মূল্যায়নে আমরা অঙ্গীকারাবদ্ধ।
           </p>
 
@@ -72,10 +73,10 @@ export default function Footer({ onNavClick }: FooterProps) {
               target={fbUrl ? "_blank" : undefined}
               rel="noopener noreferrer"
               title="ফেসবুক পেজ"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                 fbUrl
-                  ? "bg-[#1877F2]/20 text-[#1877F2] hover:bg-[#1877F2] hover:text-white hover:scale-110 shadow-sm"
-                  : "bg-gray-800/60 text-gray-400 hover:text-blue-400 hover:bg-gray-800"
+                  ? "bg-[#1877F2]/15 text-[#1877F2] hover:bg-[#1877F2] hover:text-white hover:scale-105 shadow-sm"
+                  : "bg-slate-900 text-slate-500 hover:text-blue-400 hover:bg-slate-800"
               }`}
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -89,10 +90,10 @@ export default function Footer({ onNavClick }: FooterProps) {
               target={ytUrl ? "_blank" : undefined}
               rel="noopener noreferrer"
               title="ইউটিউব চ্যানেল"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                 ytUrl
-                  ? "bg-[#FF0000]/20 text-[#FF0000] hover:bg-[#FF0000] hover:text-white hover:scale-110 shadow-sm"
-                  : "bg-gray-800/60 text-gray-400 hover:text-red-400 hover:bg-gray-800"
+                  ? "bg-[#FF0000]/15 text-[#FF0000] hover:bg-[#FF0000] hover:text-white hover:scale-105 shadow-sm"
+                  : "bg-slate-900 text-slate-500 hover:text-red-400 hover:bg-slate-800"
               }`}
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -106,10 +107,10 @@ export default function Footer({ onNavClick }: FooterProps) {
               target={waUrl ? "_blank" : undefined}
               rel="noopener noreferrer"
               title="হোয়াটসঅ্যাপ চ্যাট"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                 waUrl
-                  ? "bg-[#25D366]/20 text-[#25D366] hover:bg-[#25D366] hover:text-white hover:scale-110 shadow-sm"
-                  : "bg-gray-800/60 text-gray-400 hover:text-emerald-400 hover:bg-gray-800"
+                  ? "bg-[#25D366]/15 text-[#25D366] hover:bg-[#25D366] hover:text-white hover:scale-105 shadow-sm"
+                  : "bg-slate-900 text-slate-500 hover:text-emerald-400 hover:bg-slate-800"
               }`}
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -123,10 +124,10 @@ export default function Footer({ onNavClick }: FooterProps) {
               target={tgUrl ? "_blank" : undefined}
               rel="noopener noreferrer"
               title="টেলিগ্রাম চ্যানেল বা গ্রুপ"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                 tgUrl
-                  ? "bg-[#229ED9]/20 text-[#229ED9] hover:bg-[#229ED9] hover:text-white hover:scale-110 shadow-sm"
-                  : "bg-gray-800/60 text-gray-400 hover:text-cyan-400 hover:bg-gray-800"
+                  ? "bg-[#229ED9]/15 text-[#229ED9] hover:bg-[#229ED9] hover:text-white hover:scale-105 shadow-sm"
+                  : "bg-slate-900 text-slate-500 hover:text-cyan-400 hover:bg-slate-800"
               }`}
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -138,38 +139,44 @@ export default function Footer({ onNavClick }: FooterProps) {
 
         {/* Important Links */}
         <div>
-          <h4 className="text-white font-bold text-base mb-3 border-l-2 border-emerald-500 pl-2">
+          <h4 className="text-white font-bold text-sm uppercase tracking-wider mb-4 border-l-2 border-emerald-500 pl-2.5 font-display">
             গুরুত্বপূর্ণ লিংক
           </h4>
-          <ul className="space-y-2 text-xs text-gray-400">
+          <ul className="space-y-2.5 text-xs text-slate-400">
             <li>
-              <button onClick={() => onNavClick("register")} className="hover:text-emerald-400 transition">
-                অনলাইন রেজিস্ট্রেশন
+              <button onClick={() => onNavClick("register")} className="hover:text-amber-400 transition-colors flex items-center gap-1 group">
+                <span>অনলাইন রেজিস্ট্রেশন</span>
+                <ArrowUpRight className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
               </button>
             </li>
             <li>
-              <button onClick={() => onNavClick("admit")} className="hover:text-emerald-400 transition">
-                এডমিট কার্ড ডাউনলোড
+              <button onClick={() => onNavClick("admit")} className="hover:text-amber-400 transition-colors flex items-center gap-1 group">
+                <span>এডমিট কার্ড ডাউনলোড</span>
+                <ArrowUpRight className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
               </button>
             </li>
             <li>
-              <button onClick={() => onNavClick("result")} className="hover:text-emerald-400 transition">
-                ফলাফল অনুসন্ধান
+              <button onClick={() => onNavClick("result")} className="hover:text-amber-400 transition-colors flex items-center gap-1 group">
+                <span>ফলাফল অনুসন্ধান</span>
+                <ArrowUpRight className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
               </button>
             </li>
             <li>
-              <button onClick={() => onNavClick("notice")} className="hover:text-emerald-400 transition">
-                নোটিশ বোর্ড
+              <button onClick={() => onNavClick("notice")} className="hover:text-amber-400 transition-colors flex items-center gap-1 group">
+                <span>নোটিশ বোর্ড</span>
+                <ArrowUpRight className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
               </button>
             </li>
             <li>
-              <button onClick={() => onNavClick("rules")} className="hover:text-emerald-400 transition">
-                পরীক্ষার নিয়মাবলী ও সিলেবাস
+              <button onClick={() => onNavClick("rules")} className="hover:text-amber-400 transition-colors flex items-center gap-1 group">
+                <span>পরীক্ষার নিয়মাবলী ও সিলেবাস</span>
+                <ArrowUpRight className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
               </button>
             </li>
             <li>
-              <button onClick={() => onNavClick("about")} className="hover:text-emerald-400 transition">
-                আমাদের সম্পর্কে
+              <button onClick={() => onNavClick("about")} className="hover:text-amber-400 transition-colors flex items-center gap-1 group">
+                <span>আমাদের সম্পর্কে</span>
+                <ArrowUpRight className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
               </button>
             </li>
           </ul>
@@ -177,34 +184,34 @@ export default function Footer({ onNavClick }: FooterProps) {
 
         {/* Contact */}
         <div>
-          <h4 className="text-white font-bold text-base mb-3 border-l-2 border-emerald-500 pl-2">
-            যোগাযোগ
+          <h4 className="text-white font-bold text-sm uppercase tracking-wider mb-4 border-l-2 border-emerald-500 pl-2.5 font-display">
+            যোগাযোগ ও দপ্তর
           </h4>
-          <div className="space-y-2 text-xs text-gray-400">
-            <p className="flex items-start gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="space-y-3 text-xs text-slate-400">
+            <p className="flex items-start gap-2">
+              <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <span>{settings.OfficeAddress || "আমতলী, মহাখালী, ঢাকা-১২০৬"}</span>
             </p>
-            <p className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span>হেল্পলাইন: {settings.Hotline}</span>
+            <p className="flex items-center gap-2">
+              <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span className="font-medium text-slate-200">হেল্পলাইন: {settings.Hotline || "০১৮২২৮৬২৯৩৯"}</span>
             </p>
-            <p className="flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span>{settings.Email}</span>
+            <p className="flex items-center gap-2">
+              <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>{settings.Email || "info@swf.org"}</span>
             </p>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-gray-800 mt-10 pt-6 text-center text-xs text-gray-500 flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto gap-2">
+      <div className="border-t border-slate-800/80 mt-12 pt-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto gap-3">
         <span>
           Copyright © 2026 {settings.SiteName}. All Rights Reserved. •{" "}
-          <a href="/admin" className="text-gray-400 hover:text-emerald-400 transition underline underline-offset-2">
-            অ্যাডমিন প্যানেল
+          <a href="/admin" className="text-slate-400 hover:text-emerald-400 transition underline underline-offset-2">
+            অ্যাডমিন ড্যাশবোর্ড
           </a>
         </span>
-        <span className="flex items-center gap-1 text-gray-400">
+        <span className="flex items-center gap-1.5 text-slate-400">
           Made with <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" /> for Bangladeshi Students
         </span>
       </div>

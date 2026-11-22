@@ -6,16 +6,8 @@ import { useSettings } from "@/context/SettingsContext";
 
 // Bengali numeral translation
 const banglaDigits: { [key: string]: string } = {
-  "0": "০",
-  "1": "১",
-  "2": "২",
-  "3": "৩",
-  "4": "৪",
-  "5": "৫",
-  "6": "৬",
-  "7": "৭",
-  "8": "৮",
-  "9": "৯",
+  "0": "০", "1": "১", "2": "২", "3": "৩", "4": "৪",
+  "5": "৫", "6": "৬", "7": "৭", "8": "৮", "9": "৯",
 };
 
 function toBanglaNumber(num: number | string): string {
@@ -111,68 +103,73 @@ export default function ExamCountdownTimer() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 -mt-8 relative z-20">
-      <div className="bg-white rounded-3xl shadow-xl border border-emerald-100 p-5 sm:p-7 backdrop-blur-md">
+      <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-200/80 p-5 sm:p-7 transition-all">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Title with live pulse */}
-          <div className="text-center md:text-left space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+          <div className="text-center md:text-left space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200/80">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
               <span>লাইভ কাউন্টডাউন</span>
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             </div>
-            <h3 className="text-lg sm:text-xl font-black text-emerald-950 flex items-center justify-center md:justify-start gap-2">
-              <Clock className="w-5 h-5 text-emerald-600" />
+
+            <h3 className="text-lg sm:text-xl font-black text-slate-900 flex items-center justify-center md:justify-start gap-2">
+              <Clock className="w-5 h-5 text-emerald-700" />
               <span>বৃত্তি পরীক্ষা শুরু হতে বাকি</span>
             </h3>
-            <p className="text-xs text-gray-500 flex items-center justify-center md:justify-start gap-1">
-              <Calendar className="w-3.5 h-3.5 text-gray-400" />
-              <span>নির্ধারিত তারিখ: <strong className="text-emerald-800">{examDateDisplay}</strong> (সকাল ১০:০০ টা)</span>
+
+            <p className="text-xs text-slate-500 flex items-center justify-center md:justify-start gap-1.5 font-medium">
+              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <span>নির্ধারিত তারিখ: <strong className="text-emerald-800 font-bold">{examDateDisplay}</strong> (সকাল ১০:০০ টা)</span>
             </p>
           </div>
 
-          {/* Time digits showcase */}
+          {/* Time Digits Showcase */}
           {timeLeft.isOver ? (
-            <div className="px-6 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-bold text-sm text-center">
+            <div className="px-6 py-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-bold text-sm text-center shadow-sm">
               🎉 পরীক্ষা কার্যক্রম সফলভাবে সম্পন্ন হয়েছে!
             </div>
           ) : (
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3.5">
               {/* Days */}
               <div className="flex flex-col items-center">
-                <div className="w-14 sm:w-16 h-14 sm:h-16 rounded-2xl bg-gradient-to-b from-emerald-800 to-emerald-950 text-white flex items-center justify-center font-black text-xl sm:text-2xl shadow-md border-b-4 border-emerald-600">
+                <div className="w-13 sm:w-16 h-13 sm:h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-xl sm:text-2xl shadow-md border border-slate-700/60 font-display">
                   {toBanglaNumber(timeLeft.days)}
                 </div>
-                <span className="text-[11px] font-bold text-gray-600 mt-1.5">দিন</span>
+                <span className="text-[11px] font-bold text-slate-600 mt-1.5">দিন</span>
               </div>
 
-              <span className="text-xl font-black text-emerald-800 -mt-5">:</span>
+              <span className="text-xl font-bold text-slate-400 -mt-5">:</span>
 
               {/* Hours */}
               <div className="flex flex-col items-center">
-                <div className="w-14 sm:w-16 h-14 sm:h-16 rounded-2xl bg-gradient-to-b from-emerald-800 to-emerald-950 text-white flex items-center justify-center font-black text-xl sm:text-2xl shadow-md border-b-4 border-emerald-600">
+                <div className="w-13 sm:w-16 h-13 sm:h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-xl sm:text-2xl shadow-md border border-slate-700/60 font-display">
                   {toBanglaNumber(timeLeft.hours)}
                 </div>
-                <span className="text-[11px] font-bold text-gray-600 mt-1.5">ঘণ্টা</span>
+                <span className="text-[11px] font-bold text-slate-600 mt-1.5">ঘণ্টা</span>
               </div>
 
-              <span className="text-xl font-black text-emerald-800 -mt-5">:</span>
+              <span className="text-xl font-bold text-slate-400 -mt-5">:</span>
 
               {/* Minutes */}
               <div className="flex flex-col items-center">
-                <div className="w-14 sm:w-16 h-14 sm:h-16 rounded-2xl bg-gradient-to-b from-emerald-800 to-emerald-950 text-white flex items-center justify-center font-black text-xl sm:text-2xl shadow-md border-b-4 border-emerald-600">
+                <div className="w-13 sm:w-16 h-13 sm:h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-xl sm:text-2xl shadow-md border border-slate-700/60 font-display">
                   {toBanglaNumber(timeLeft.minutes)}
                 </div>
-                <span className="text-[11px] font-bold text-gray-600 mt-1.5">মিনিট</span>
+                <span className="text-[11px] font-bold text-slate-600 mt-1.5">মিনিট</span>
               </div>
 
-              <span className="text-xl font-black text-emerald-800 -mt-5">:</span>
+              <span className="text-xl font-bold text-slate-400 -mt-5">:</span>
 
               {/* Seconds */}
               <div className="flex flex-col items-center">
-                <div className="w-14 sm:w-16 h-14 sm:h-16 rounded-2xl bg-amber-500 text-emerald-950 flex items-center justify-center font-black text-xl sm:text-2xl shadow-md border-b-4 border-amber-600 animate-pulse">
+                <div className="w-13 sm:w-16 h-13 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 text-slate-950 flex items-center justify-center font-black text-xl sm:text-2xl shadow-lg shadow-amber-500/20 border border-amber-300 font-display">
                   {toBanglaNumber(timeLeft.seconds)}
                 </div>
-                <span className="text-[11px] font-bold text-amber-800 mt-1.5">সেকেন্ড</span>
+                <span className="text-[11px] font-bold text-amber-700 mt-1.5">সেকেন্ড</span>
               </div>
             </div>
           )}

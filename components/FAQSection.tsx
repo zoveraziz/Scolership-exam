@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { HelpCircle, ChevronDown, Sparkles, MessageCircle } from "lucide-react";
+import { HelpCircle, ChevronDown, Sparkles, MessageCircle, Phone } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
 
 export default function FAQSection() {
   const { settings } = useSettings();
   const fee = settings.RegistrationFee || "২০০";
   const bkash = settings.bKashNumber || "01721838990";
-  const hotline = settings.Hotline || "০১৯৭৯৫১৩৯৯০";
+  const hotline = settings.Hotline || "০১৮২২৮৬২৯৩৯";
 
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -47,14 +47,14 @@ export default function FAQSection() {
     <section className="max-w-4xl mx-auto px-4 py-14">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200/80">
           <HelpCircle className="w-3.5 h-3.5 text-emerald-600" />
           <span>সাধারণ জিজ্ঞাসা ও উত্তর</span>
         </div>
-        <h3 className="text-2xl sm:text-3xl font-black text-gray-900">
+        <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
           সচরাচর জিজ্ঞাসিত প্রশ্নাবলী (FAQ)
         </h3>
-        <p className="text-xs sm:text-sm text-gray-600">
+        <p className="text-xs sm:text-sm text-slate-500 font-normal">
           অভিভাবক ও শিক্ষার্থীদের বহুল জিজ্ঞাসিত প্রশ্নের উত্তর এক নজরে জেনে নিন
         </p>
       </div>
@@ -66,28 +66,32 @@ export default function FAQSection() {
           return (
             <div
               key={index}
-              className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm transition hover:border-emerald-300"
+              className={`bg-white rounded-3xl border transition-all duration-200 overflow-hidden ${
+                isOpen
+                  ? "border-emerald-500/50 shadow-md shadow-emerald-900/5"
+                  : "border-slate-200/80 shadow-xs hover:border-slate-300"
+              }`}
             >
               <button
                 type="button"
                 onClick={() => toggle(index)}
-                className="w-full text-left p-5 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-gray-800 hover:text-emerald-800 transition"
+                className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-slate-900 hover:text-emerald-800 transition-colors"
               >
-                <span className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 text-xs flex items-center justify-center font-black shrink-0">
+                <span className="flex items-center gap-3">
+                  <span className="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 text-xs flex items-center justify-center font-bold shrink-0 font-display">
                     {index + 1}
                   </span>
                   <span>{item.q}</span>
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-gray-400 transition-transform shrink-0 ${
-                    isOpen ? "rotate-180 text-emerald-600" : ""
+                  className={`w-5 h-5 text-slate-400 transition-transform shrink-0 ${
+                    isOpen ? "rotate-180 text-emerald-700" : ""
                   }`}
                 />
               </button>
 
               {isOpen && (
-                <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 bg-gray-50/50">
+                <div className="px-6 pb-6 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 font-normal bg-slate-50/50">
                   {item.a}
                 </div>
               )}
@@ -97,16 +101,17 @@ export default function FAQSection() {
       </div>
 
       {/* Help box */}
-      <div className="mt-8 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center text-xs sm:text-sm text-emerald-950 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span className="flex items-center gap-2 font-medium">
-          <MessageCircle className="w-4 h-4 text-emerald-700" />
+      <div className="mt-8 p-5 rounded-3xl bg-slate-950 text-slate-300 border border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+        <span className="flex items-center gap-2.5 font-medium text-xs sm:text-sm">
+          <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>আপনার কি অন্য কোনো প্রশ্ন আছে যা এখানে নেই?</span>
         </span>
         <a
           href={`tel:${hotline.replace(/\s+/g, "")}`}
-          className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-1.5 rounded-xl shadow-sm transition text-xs shrink-0"
+          className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold px-5 py-2.5 rounded-xl shadow-md transition-all text-xs shrink-0"
         >
-          সরাসরি হেল্পলাইনে কল করুন
+          <Phone className="w-3.5 h-3.5" />
+          <span>সরাসরি হেল্পলাইনে কল করুন</span>
         </a>
       </div>
     </section>

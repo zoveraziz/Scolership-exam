@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { GraduationCap, ArrowRight, ShieldCheck, Users, Clock, Calendar } from "lucide-react";
+import { GraduationCap, ArrowRight, ShieldCheck, Users, Clock, Calendar, Sparkles } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
 
 interface HeroBannerProps {
@@ -25,16 +25,15 @@ function parseCustomFontSize(val?: string, type: "title" | "subtitle" | "badge" 
   const clean = val.trim().toLowerCase();
   if (!clean) return undefined;
 
-  // 1. Check if user typed Bengali/English keywords (even if accompanied by parentheses like 'বড় (অথবা 50px)')
   if (clean.includes("খুব বড়") || clean.includes("extra large") || clean.includes("xl")) {
-    if (type === "title") return "4rem";
-    if (type === "subtitle") return "1.625rem";
-    if (type === "badge") return "1.125rem";
+    if (type === "title") return "3.75rem";
+    if (type === "subtitle") return "1.5rem";
+    if (type === "badge") return "1rem";
   }
   if (clean.includes("বড়") || clean.includes("large")) {
     if (type === "title") return "3.25rem";
-    if (type === "subtitle") return "1.375rem";
-    if (type === "badge") return "1rem";
+    if (type === "subtitle") return "1.25rem";
+    if (type === "badge") return "0.95rem";
   }
   if (clean.includes("মাঝারি") || clean.includes("medium") || clean.includes("normal")) {
     if (type === "title") return "2.5rem";
@@ -47,7 +46,6 @@ function parseCustomFontSize(val?: string, type: "title" | "subtitle" | "badge" 
     if (type === "badge") return "0.75rem";
   }
 
-  // 2. Extract explicit pixel or rem numbers (e.g. "50px", "50", "2.5rem")
   const pxMatch = clean.match(/(\d+(\.\d+)?)\s*(px|rem|em|pt|%)?/);
   if (pxMatch) {
     const num = pxMatch[1];
@@ -72,107 +70,115 @@ export default function HeroBanner({ onApply, onAdmit, onResult }: HeroBannerPro
   const subtitleFontSize = parseCustomFontSize(settings.HeroSubtitleSize, "subtitle");
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 text-white py-5 md:py-6 px-4">
-      {/* Decorative Background Elements */}
-      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
-      <div className="absolute -top-24 -right-24 w-96 h-96 bg-teal-500 rounded-full blur-3xl opacity-20 pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-500 rounded-full blur-3xl opacity-20 pointer-events-none" />
+    <div className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-[#032e24] to-slate-950 text-white py-10 sm:py-14 md:py-16 px-4 transition-colors">
+      {/* Decorative Subtle Ambient Mesh Lighting */}
+      <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#34d399_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-5xl mx-auto text-center relative z-10 space-y-3">
-        {/* Top Badge (Only renders if HeroBadge is not empty in Google Sheet) */}
+      <div className="max-w-5xl mx-auto text-center relative z-10 space-y-5">
+        {/* Top Pill Badge */}
         {heroBadge ? (
           <div
             style={badgeFontSize ? { fontSize: badgeFontSize } : undefined}
-            className="inline-flex items-center gap-2 bg-emerald-700/60 border border-emerald-500/40 px-3.5 py-1 rounded-full text-xs md:text-sm font-semibold text-emerald-100 shadow-sm backdrop-blur-sm"
+            className="inline-flex items-center gap-2 bg-white/[0.06] border border-white/[0.12] px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-emerald-200 shadow-sm backdrop-blur-md"
           >
-            <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
+            <GraduationCap className="w-4 h-4 text-amber-400" />
             <span>{heroBadge}</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+            </span>
           </div>
         ) : null}
 
-        {/* Heading */}
+        {/* High-Impact Main Heading */}
         <h2
           style={titleFontSize ? { fontSize: titleFontSize, lineHeight: "1.2" } : undefined}
-          className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-white max-w-4xl mx-auto"
+          className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white max-w-4xl mx-auto drop-shadow-sm"
         >
-          {heroTitle}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-emerald-200">
+            {heroTitle}
+          </span>
         </h2>
 
         {/* Subtitle */}
         <p
-          style={subtitleFontSize ? { fontSize: subtitleFontSize, lineHeight: "1.5" } : undefined}
-          className="text-emerald-100 text-sm sm:text-base md:text-lg max-w-3xl mx-auto leading-relaxed"
+          style={subtitleFontSize ? { fontSize: subtitleFontSize, lineHeight: "1.6" } : undefined}
+          className="text-slate-300 text-sm sm:text-base md:text-lg max-w-3xl mx-auto leading-relaxed font-normal"
         >
           {heroSubtitle}
         </p>
 
-        {/* Action Buttons */}
-        <div className="pt-0.5 flex flex-wrap justify-center gap-3">
+        {/* Action Buttons Row */}
+        <div className="pt-2 flex flex-wrap justify-center gap-3.5">
           <button
             onClick={onApply}
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold px-6 py-2 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 text-sm md:text-base"
+            className="group flex items-center gap-2 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold px-7 py-3 rounded-2xl shadow-xl shadow-amber-500/20 hover:shadow-amber-500/35 transition-all duration-200 transform hover:-translate-y-0.5 text-sm md:text-base"
           >
+            <Sparkles className="w-4 h-4 text-emerald-950 group-hover:rotate-12 transition-transform" />
             <span>অনলাইনে আবেদন করুন</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </button>
+
           <button
             onClick={onAdmit}
-            className="flex items-center gap-2 bg-emerald-700/80 hover:bg-emerald-600/90 text-white font-semibold px-5 py-2 rounded-xl border border-emerald-500/50 shadow-md hover:shadow-lg transition text-sm md:text-base"
+            className="flex items-center gap-2 bg-white/[0.08] hover:bg-white/[0.14] text-white font-semibold px-6 py-3 rounded-2xl border border-white/[0.15] shadow-sm hover:shadow-md transition-all duration-200 text-sm md:text-base backdrop-blur-md transform hover:-translate-y-0.5"
           >
             <span>এডমিট কার্ড ডাউনলোড</span>
           </button>
+
           <button
             onClick={onResult}
-            className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-5 py-2 rounded-xl border border-white/20 shadow-md hover:shadow-lg transition text-sm md:text-base backdrop-blur-sm"
+            className="flex items-center gap-2 bg-transparent hover:bg-white/[0.05] text-emerald-200 hover:text-white font-semibold px-5 py-3 rounded-2xl border border-emerald-500/25 hover:border-emerald-500/50 transition-all duration-200 text-sm md:text-base"
           >
             <span>ফলাফল অনুসন্ধান</span>
           </button>
         </div>
 
-        {/* Statistics Bar - More compact, refined and aesthetic */}
-        <div className="pt-3.5 grid grid-cols-2 md:grid-cols-4 gap-2.5 max-w-3xl mx-auto border-t border-emerald-700/50">
-          {/* Card 1: Live Applicants Count */}
-          <div className="py-2 px-2.5 bg-emerald-800/35 hover:bg-emerald-800/50 transition rounded-xl border border-emerald-600/25 backdrop-blur-sm">
-            <div className="flex items-center justify-center gap-1.5 text-amber-300 font-bold text-base sm:text-lg">
+        {/* Bento Stat Cards - 4 Refined Cards */}
+        <div className="pt-6 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
+          {/* Card 1: Live Applicants */}
+          <div className="p-3.5 bg-white/[0.04] hover:bg-white/[0.08] transition-all duration-300 rounded-2xl border border-white/[0.08] hover:border-emerald-500/40 backdrop-blur-md group">
+            <div className="flex items-center justify-center gap-2 text-amber-300 font-extrabold text-base sm:text-xl">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <Users className="w-4 h-4 text-emerald-300" />
+              <Users className="w-4 h-4 text-emerald-300 group-hover:scale-110 transition-transform" />
               <span>{toBanglaNumber(settings.ApplicantCount || "১")} জন</span>
             </div>
-            <div className="text-[11px] text-emerald-200 mt-0.5 flex items-center justify-center gap-1">
-              <span>আবেদনকারী শিক্ষার্থী</span>
-              <span className="text-[9px] bg-emerald-600/80 px-1 py-0.2 rounded text-amber-200 font-semibold">লাইভ</span>
+            <div className="text-xs text-slate-300 mt-1 flex items-center justify-center gap-1 font-medium">
+              <span>আবেদনকারী</span>
+              <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded-full border border-emerald-500/30 font-semibold">লাইভ</span>
             </div>
           </div>
 
           {/* Card 2: Application Deadline */}
-          <div className="py-2 px-2.5 bg-emerald-800/35 hover:bg-emerald-800/50 transition rounded-xl border border-emerald-600/25 backdrop-blur-sm">
-            <div className="flex items-center justify-center gap-1.5 text-amber-300 font-bold text-base sm:text-lg">
-              <Clock className="w-4 h-4 text-amber-400" />
+          <div className="p-3.5 bg-white/[0.04] hover:bg-white/[0.08] transition-all duration-300 rounded-2xl border border-white/[0.08] hover:border-emerald-500/40 backdrop-blur-md group">
+            <div className="flex items-center justify-center gap-2 text-white font-extrabold text-base sm:text-xl">
+              <Clock className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
               <span>{settings.ApplicationDeadline || "৩১ আগস্ট"}</span>
             </div>
-            <div className="text-[11px] text-emerald-200 mt-0.5">আবেদনের শেষ সময়</div>
+            <div className="text-xs text-slate-300 mt-1 font-medium">আবেদনের শেষ সময়</div>
           </div>
 
           {/* Card 3: Exam Date */}
-          <div className="py-2 px-2.5 bg-emerald-800/35 hover:bg-emerald-800/50 transition rounded-xl border border-emerald-600/25 backdrop-blur-sm">
-            <div className="flex items-center justify-center gap-1.5 text-amber-300 font-bold text-base sm:text-lg">
-              <Calendar className="w-4 h-4 text-emerald-300" />
+          <div className="p-3.5 bg-white/[0.04] hover:bg-white/[0.08] transition-all duration-300 rounded-2xl border border-white/[0.08] hover:border-emerald-500/40 backdrop-blur-md group">
+            <div className="flex items-center justify-center gap-2 text-white font-extrabold text-base sm:text-xl">
+              <Calendar className="w-4 h-4 text-emerald-300 group-hover:scale-110 transition-transform" />
               <span>{settings.ExamDate || "১৫ নভেম্বর"}</span>
             </div>
-            <div className="text-[11px] text-emerald-200 mt-0.5">পরীক্ষার নির্ধারিত তারিখ</div>
+            <div className="text-xs text-slate-300 mt-1 font-medium">পরীক্ষার তারিখ</div>
           </div>
 
-          {/* Card 4: 100% Transparent */}
-          <div className="py-2 px-2.5 bg-emerald-800/35 hover:bg-emerald-800/50 transition rounded-xl border border-emerald-600/25 backdrop-blur-sm">
-            <div className="flex items-center justify-center gap-1.5 text-amber-300 font-bold text-base sm:text-lg">
-              <ShieldCheck className="w-4 h-4 text-amber-400" />
+          {/* Card 4: 100% Transparency */}
+          <div className="p-3.5 bg-white/[0.04] hover:bg-white/[0.08] transition-all duration-300 rounded-2xl border border-white/[0.08] hover:border-emerald-500/40 backdrop-blur-md group">
+            <div className="flex items-center justify-center gap-2 text-amber-300 font-extrabold text-base sm:text-xl">
+              <ShieldCheck className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
               <span>১০০%</span>
             </div>
-            <div className="text-[11px] text-emerald-200 mt-0.5">স্বচ্ছ মূল্যায়ন পদ্ধতি</div>
+            <div className="text-xs text-slate-300 mt-1 font-medium">স্বচ্ছ মূল্যায়ন</div>
           </div>
         </div>
       </div>

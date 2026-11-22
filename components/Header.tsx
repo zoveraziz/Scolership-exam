@@ -12,10 +12,11 @@ import {
   UserPlus,
   CreditCard,
   Award,
-  MessageSquareQuote,
   PhoneCall,
   Sparkles,
   Bell,
+  ArrowRight,
+  MessageSquareQuote,
 } from "lucide-react";
 
 interface HeaderProps {
@@ -58,148 +59,141 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
   const siteTaglineFontSize = parseHeaderFontSize(settings.SiteTaglineSize, "tagline");
   const logoUrl =
     settings.SiteLogo ||
-    settings.LogoUrl ||
-    settings.SiteLogoUrl ||
-    settings.logo_url ||
-    settings["logo_url"] ||
-    settings["logo _url"] ||
-    settings.Logo ||
-    settings["লোগো"] ||
-    settings["লোগো_লিংক"] ||
-    "";
+    "https://lh3.googleusercontent.com/d/1X63_1K1cW5eXG9j2yA5D4o0N9X8-7lGv";
 
   const navItems = [
-    { id: "home", label: settings.MenuHome || "হোম", icon: Home },
-    { id: "notice", label: settings.MenuNotice || "নোটিশ বোর্ড", icon: Bell },
-    { id: "rules", label: settings.MenuRules || "নিয়মাবলী ও সিলেবাস", icon: BookOpen },
-    { id: "register", label: settings.MenuRegister || "অনলাইন রেজিস্ট্রেশন", icon: UserPlus },
-    { id: "admit", label: settings.MenuAdmit || "এডমিট কার্ড", icon: CreditCard },
-    { id: "result", label: settings.MenuResult || "ফলাফল", icon: Award },
-    { id: "about", label: settings.MenuAbout || "আমাদের সম্পর্কে", icon: Info },
-    { id: "messages", label: settings.MenuMessages || "গুণীজনের বাণী", icon: MessageSquareQuote },
-    { id: "contact", label: settings.MenuContact || "যোগাযোগ", icon: PhoneCall },
+    { id: "home", label: "মূলপাতা", icon: Home },
+    { id: "register", label: "আবেদন ফর্ম", icon: UserPlus },
+    { id: "admit", label: "এডমিট কার্ড", icon: CreditCard },
+    { id: "result", label: "ফলাফল", icon: Award },
+    { id: "rules", label: "নিয়মাবলী ও সিলেবাস", icon: BookOpen },
+    { id: "notice", label: "নোটিশ বোর্ড", icon: Bell },
+    { id: "messages", label: "গুণীজনের বাণী", icon: MessageSquareQuote },
+    { id: "about", label: "আমাদের সম্পর্কে", icon: Info },
+    { id: "contact", label: "যোগাযোগ", icon: PhoneCall },
   ];
 
-  const handleNavClick = (id: string) => {
-    setActiveTab(id);
+  const handleNavClick = (tabId: string) => {
+    setActiveTab(tabId);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <header className="bg-white">
-      {/* Main Top Header */}
-      <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-        {/* Logo */}
+    <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all duration-300">
+      {/* Brand & Main Bar */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        {/* Left: Brand Identity */}
         <div
           onClick={() => handleNavClick("home")}
-          className="flex items-center gap-3 cursor-pointer group"
+          className="flex items-center gap-3.5 cursor-pointer group"
         >
           {logoUrl ? (
-            <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shadow-md group-hover:scale-105 transition-transform border-2 border-emerald-500 bg-white shrink-0">
+            <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl overflow-hidden bg-gradient-to-tr from-slate-50 to-emerald-50 border border-slate-200/80 p-1 shadow-sm group-hover:shadow-md group-hover:scale-105 transition-all duration-300 flex items-center justify-center shrink-0">
               <img
                 src={formatImageUrl(logoUrl)}
                 alt={settings.SiteName || "Logo"}
-                className="w-full h-full object-contain p-0.5"
+                className="w-full h-full object-contain"
               />
             </div>
           ) : (
-            <div className="w-12 h-12 bg-emerald-700 rounded-full flex items-center justify-center text-white font-extrabold text-xl shadow-md group-hover:scale-105 transition-transform border-2 border-emerald-500 shrink-0">
+            <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-emerald-800 to-teal-900 rounded-2xl flex items-center justify-center text-white font-extrabold text-xl shadow-md group-hover:scale-105 transition-all border border-emerald-600/40 shrink-0">
               {settings.SiteShortName || "SWF"}
             </div>
           )}
           <div>
             <h1
               style={siteNameFontSize ? { fontSize: siteNameFontSize } : undefined}
-              className="text-xl md:text-2xl font-bold text-emerald-900 leading-tight"
+              className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-tight group-hover:text-emerald-800 transition-colors"
             >
               {settings.SiteName}
             </h1>
             <p
               style={siteTaglineFontSize ? { fontSize: siteTaglineFontSize } : undefined}
-              className="text-xs text-emerald-700 font-medium"
+              className="text-[11px] sm:text-xs text-emerald-700 font-semibold tracking-wide flex items-center gap-1.5 mt-0.5"
             >
-              {settings.SiteTagline || settings.SiteSubtitle || "শিক্ষা সেবা ও মূল্যায়ন কর্মসূচি"}
+              <span>{settings.SiteTagline || settings.SiteSubtitle || "শিক্ষা সেবা ও মূল্যায়ন কর্মসূচি"}</span>
             </p>
           </div>
         </div>
 
-        {/* Desktop Quick Apply CTA Button */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Right Desktop CTA Button */}
+        <div className="hidden lg:flex items-center gap-3">
           <button
             onClick={() => handleNavClick("register")}
-            className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-gray-900 font-bold px-6 py-2.5 rounded-lg shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 text-sm"
+            className="group relative inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold px-5 py-2.5 rounded-xl shadow-md hover:shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 transition-all duration-200 transform hover:-translate-y-0.5 text-xs sm:text-sm"
           >
-            <Sparkles className="w-4 h-4 text-emerald-950" />
-            <span>আবেদন করুন</span>
+            <Sparkles className="w-4 h-4 text-emerald-950 animate-pulse" />
+            <span>অনলাইনে আবেদন</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
 
         {/* Mobile Hamburger Button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-gray-700 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg focus:outline-none transition"
+          className="lg:hidden p-2 text-slate-700 hover:text-emerald-700 hover:bg-slate-100 rounded-xl focus:outline-none transition-colors border border-slate-200/80"
           aria-label="মেনু খুলুন"
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {mobileMenuOpen ? <X className="w-6 h-6 text-emerald-700" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
 
-      {/* Desktop Horizontal Navigation Box Bar */}
-      <nav className="hidden md:block border-t border-emerald-100 bg-emerald-50/60 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 py-2 grid grid-cols-9 gap-1.5">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`h-11 flex items-center justify-center gap-1 px-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all duration-200 border ${
-                  isActive
-                    ? "bg-emerald-700 text-white border-emerald-700 shadow-md font-bold"
-                    : "bg-white text-gray-700 border-emerald-200 hover:bg-emerald-100 hover:text-emerald-900 hover:border-emerald-400"
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0 ${isActive ? "text-amber-300" : "text-emerald-600"}`} />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
+      {/* Desktop Navigation Pill Bar */}
+      <nav className="hidden lg:block border-t border-slate-100 bg-slate-50/80 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-1 overflow-x-auto">
+          <div className="flex items-center gap-1.5 w-full justify-between">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavClick(item.id)}
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
+                    isActive
+                      ? "bg-emerald-800 text-white shadow-sm shadow-emerald-900/20 font-bold"
+                      : "text-slate-600 hover:text-emerald-800 hover:bg-white/80 hover:shadow-sm"
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-amber-300" : "text-emerald-600/70"}`} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </nav>
 
       {/* Mobile Drawer Navigation Menu */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 bg-black/60 z-50 md:hidden backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 bg-slate-950/60 z-50 lg:hidden backdrop-blur-sm transition-opacity">
           <div className="fixed top-0 right-0 w-4/5 max-w-sm h-full bg-white shadow-2xl z-50 flex flex-col justify-between overflow-y-auto">
             <div>
               {/* Drawer Header */}
-              <div className="p-4 bg-emerald-800 text-white flex justify-between items-center shadow">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-sm text-emerald-950 overflow-hidden bg-white border border-emerald-400 shrink-0">
+              <div className="p-4 bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white flex justify-between items-center shadow-sm">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-emerald-950 overflow-hidden bg-white border border-emerald-400 shrink-0">
                     {logoUrl ? (
-                      <img
-                        src={formatImageUrl(logoUrl)}
-                        alt="Logo"
-                        className="w-full h-full object-contain"
-                      />
+                      <img src={formatImageUrl(logoUrl)} alt="Logo" className="w-full h-full object-contain p-0.5" />
                     ) : (
-                      settings.SiteShortName || "SWF"
+                      "SWF"
                     )}
                   </div>
-                  <span className="font-bold text-base">মেনু অপশন</span>
+                  <div>
+                    <h4 className="font-bold text-sm text-white line-clamp-1">{settings.SiteName}</h4>
+                    <span className="text-[10px] text-amber-300">মেনু ও নেভিগেশন</span>
+                  </div>
                 </div>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1 hover:bg-emerald-700 rounded-full text-white transition"
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Drawer Nav Items */}
-              <div className="p-4 space-y-2">
+              {/* Drawer Nav Links */}
+              <div className="p-3 space-y-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
@@ -207,13 +201,13 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
                     <button
                       key={item.id}
                       onClick={() => handleNavClick(item.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition text-left ${
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
                         isActive
-                          ? "bg-emerald-700 text-white font-bold shadow"
-                          : "text-gray-700 hover:bg-emerald-50 hover:text-emerald-800"
+                          ? "bg-emerald-800 text-white shadow-sm font-bold"
+                          : "text-slate-700 hover:bg-slate-50 hover:text-emerald-800"
                       }`}
                     >
-                      <Icon className={`w-5 h-5 ${isActive ? "text-amber-300" : "text-emerald-600"}`} />
+                      <Icon className={`w-4 h-4 ${isActive ? "text-amber-300" : "text-emerald-600"}`} />
                       <span>{item.label}</span>
                     </button>
                   );
@@ -221,15 +215,18 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
               </div>
             </div>
 
-            {/* Drawer Bottom CTA */}
-            <div className="p-4 border-t bg-emerald-50">
+            {/* Drawer Footer CTA */}
+            <div className="p-4 border-t border-slate-100 bg-slate-50 space-y-2">
               <button
                 onClick={() => handleNavClick("register")}
-                className="w-full flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition"
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow-md text-sm"
               >
-                <UserPlus className="w-5 h-5 text-amber-300" />
-                <span>এখনই আবেদন করুন</span>
+                <Sparkles className="w-4 h-4" />
+                <span>অনলাইনে আবেদন করুন</span>
               </button>
+              <p className="text-center text-[11px] text-slate-400">
+                হেল্পলাইন: {settings.Hotline || "০১৮২২৮৬২৯৩৯"}
+              </p>
             </div>
           </div>
         </div>
