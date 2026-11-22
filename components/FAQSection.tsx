@@ -4,6 +4,11 @@ import React, { useState } from "react";
 import { HelpCircle, ChevronDown, Sparkles, MessageCircle, Phone } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
 
+interface FAQItem {
+  q: string;
+  a: string;
+}
+
 export default function FAQSection() {
   const { settings } = useSettings();
   const fee = settings.RegistrationFee || "২০০";
@@ -12,7 +17,7 @@ export default function FAQSection() {
 
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const faqs = [
+  const defaultFaqs: FAQItem[] = [
     {
       q: "বৃত্তি পরীক্ষায় কোন কোন শ্রেণীর শিক্ষার্থীরা অংশগ্রহণ করতে পারবে?",
       a: "প্রাথমিক ও মাধ্যমিক স্তরের ৪র্থ শ্রেণী, ৫ম শ্রেণী, ৬ষ্ঠ শ্রেণী, ৭ম শ্রেণী এবং ৮ম শ্রেণীর সকল সাধারণ স্কুল, কিন্ডারগার্টেন ও মাদ্রাসার নিয়মিত ছাত্র-ছাত্রীরা এই পরীক্ষায় অংশ নিতে পারবে।",
@@ -39,6 +44,39 @@ export default function FAQSection() {
     },
   ];
 
+  // 1. Check for individual FAQ keys from Google Sheet (FAQ1_Q, FAQ1_A, FAQ2_Q, etc.)
+  const dynamicFaqs: FAQItem[] = [];
+  for (let i = 1; i <= 15; i++) {
+    const qKey = `FAQ${i}_Q`;
+    const aKey = `FAQ${i}_A`;
+    if (settings[qKey] && settings[aKey]) {
+      dynamicFaqs.push({
+        q: String(settings[qKey]).trim(),
+        a: String(settings[aKey]).trim(),
+      });
+    }
+  }
+
+  // 2. Check for multiline FAQ_List format (Q: ... \n A: ... or Question | Answer)
+  if (dynamicFaqs.length === 0 && settings.FAQ_List) {
+    const lines = String(settings.FAQ_List).split("\n").map((l) => l.trim()).filter(Boolean);
+    lines.forEach((line) => {
+      if (line.includes("|")) {
+        const [q, a] = line.split("|");
+        if (q && a) dynamicFaqs.push({ q: q.trim(), a: a.trim() });
+      }
+    });
+  }
+
+  const faqs = dynamicFaqs.length > 0 ? dynamicFaqs : defaultFaqs;
+
+  const sectionBadge = settings.FAQ_Badge || settings.FAQBadge || "সাধারণ জিজ্ঞাসা ও উত্তর";
+  const sectionTitle = settings.FAQ_Title || settings.FAQTitle || "সচরাচর জিজ্ঞাসিত প্রশ্নাবলী (FAQ)";
+  const sectionSubtitle =
+    settings.FAQ_Subtitle ||
+    settings.FAQSubtitle ||
+    "অভিভাবক ও শিক্ষার্থীদের বহুল জিজ্ঞাসিত প্রশ্নের উত্তর এক নজরে জেনে নিন";
+
   const toggle = (idx: number) => {
     setOpenIndex(openIndex === idx ? null : idx);
   };
@@ -49,13 +87,13 @@ export default function FAQSection() {
       <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200/80">
           <HelpCircle className="w-3.5 h-3.5 text-emerald-600" />
-          <span>সাধারণ জিজ্ঞাসা ও উত্তর</span>
+          <span>{sectionBadge}</span>
         </div>
         <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          সচরাচর জিজ্ঞাসিত প্রশ্নাবলী (FAQ)
+          {sectionTitle}
         </h3>
         <p className="text-xs sm:text-sm text-slate-500 font-normal">
-          অভিভাবক ও শিক্ষার্থীদের বহুল জিজ্ঞাসিত প্রশ্নের উত্তর এক নজরে জেনে নিন
+          {sectionSubtitle}
         </p>
       </div>
 

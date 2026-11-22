@@ -13,34 +13,53 @@ export default function HowToApplySteps({ onApplyClick }: HowToApplyStepsProps) 
   const fee = settings.RegistrationFee || "২০০";
   const bkash = settings.bKashNumber || "01721838990";
 
+  const sectionBadge = settings.HowToApply_Badge || settings.HowToApplyBadge || "সহজ আবেদন প্রক্রিয়া";
+  const sectionTitle = settings.HowToApply_Title || settings.HowToApplyTitle || "কীভাবে অনলাইনে আবেদন করবেন?";
+  const sectionSubtitle =
+    settings.HowToApply_Subtitle ||
+    settings.HowToApplySubtitle ||
+    "মাত্র ৪টি সহজ ধাপে ঘরে বসেই আপনার সন্তানের মেধা বৃত্তি পরীক্ষার রেজিস্ট্রেশন সম্পন্ন করুন";
+
   const steps = [
     {
       step: "০১",
-      title: "তথ্য পূরণ করুন",
-      desc: "শিক্ষার্থীর নাম, শ্রেণী, স্কুলের নাম ও অভিভাবকের সচল মোবাইল নম্বর দিয়ে ফর্ম পূরণ করুন।",
+      title: settings.HowToApply_Step1_Title || settings.Step1_Title || "তথ্য পূরণ করুন",
+      desc:
+        settings.HowToApply_Step1_Desc ||
+        settings.Step1_Desc ||
+        "শিক্ষার্থীর নাম, শ্রেণী, স্কুলের নাম ও অভিভাবকের সচল মোবাইল নম্বর দিয়ে ফর্ম পূরণ করুন।",
       icon: UserCheck,
-      badge: "২ মিনিট সময়",
+      badge: settings.HowToApply_Step1_Badge || settings.Step1_Badge || "২ মিনিট সময়",
     },
     {
       step: "০২",
-      title: `বিকাশে ফি (${fee} টাকা)`,
-      desc: `বিকাশ নম্বর ${bkash}-এ ফি পাঠিয়ে TrxID অথবা পেমেন্ট স্লিপের ছবি যুক্ত করুন।`,
+      title: settings.HowToApply_Step2_Title || settings.Step2_Title || `বিকাশে ফি (${fee} টাকা)`,
+      desc:
+        settings.HowToApply_Step2_Desc ||
+        settings.Step2_Desc ||
+        `বিকাশ নম্বর ${bkash}-এ ফি পাঠিয়ে TrxID অথবা পেমেন্ট স্লিপের ছবি যুক্ত করুন।`,
       icon: Smartphone,
-      badge: "নিরাপদ পেমেন্ট",
+      badge: settings.HowToApply_Step2_Badge || settings.Step2_Badge || "নিরাপদ পেমেন্ট",
     },
     {
       step: "০৩",
-      title: "আবেদনপত্র ডাউনলোড",
-      desc: "আবেদন সম্পন্ন হলেই সাথে সাথে অফিসিয়াল একক কপি A4 পিডিএফ ও আইডি সংরক্ষণ করুন।",
+      title: settings.HowToApply_Step3_Title || settings.Step3_Title || "আবেদনপত্র ডাউনলোড",
+      desc:
+        settings.HowToApply_Step3_Desc ||
+        settings.Step3_Desc ||
+        "আবেদন সম্পন্ন হলেই সাথে সাথে অফিসিয়াল একক কপি A4 পিডিএফ ও আইডি সংরক্ষণ করুন।",
       icon: FileDown,
-      badge: "তাৎক্ষণিক পিডিএফ",
+      badge: settings.HowToApply_Step3_Badge || settings.Step3_Badge || "তাৎক্ষণিক পিডিএফ",
     },
     {
       step: "০৪",
-      title: "এডমিট কার্ড ও পরীক্ষা",
-      desc: "পরীক্ষার পূর্বে অনলাইন থেকে প্রবেশপত্র ডাউনলোড করে নির্ধারিত কেন্দ্রে পরীক্ষায় অংশ নিন।",
+      title: settings.HowToApply_Step4_Title || settings.Step4_Title || "এডমিট কার্ড ও পরীক্ষা",
+      desc:
+        settings.HowToApply_Step4_Desc ||
+        settings.Step4_Desc ||
+        "পরীক্ষার পূর্বে অনলাইন থেকে প্রবেশপত্র ডাউনলোড করে নির্ধারিত কেন্দ্রে পরীক্ষায় অংশ নিন।",
       icon: Award,
-      badge: "বৃত্তি ও পুরস্কার",
+      badge: settings.HowToApply_Step4_Badge || settings.Step4_Badge || "বৃত্তি ও পুরস্কার",
     },
   ];
 
@@ -51,13 +70,13 @@ export default function HowToApplySteps({ onApplyClick }: HowToApplyStepsProps) 
         <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200/80">
             <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>সহজ আবেদন প্রক্রিয়া</span>
+            <span>{sectionBadge}</span>
           </div>
           <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            কীভাবে অনলাইনে আবেদন করবেন?
+            {sectionTitle}
           </h3>
           <p className="text-xs sm:text-sm text-slate-500 font-normal">
-            মাত্র ৪টি সহজ ধাপে ঘরে বসেই আপনার সন্তানের মেধা বৃত্তি পরীক্ষার রেজিস্ট্রেশন সম্পন্ন করুন
+            {sectionSubtitle}
           </p>
         </div>
 
