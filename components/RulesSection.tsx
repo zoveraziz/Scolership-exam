@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { BookOpen, CheckCircle, Clock, Sparkles, Layers, RefreshCw } from "lucide-react";
+import { BookOpen, CheckCircle, Clock, Sparkles, RefreshCw, Download, ClipboardCheck, HelpCircle, Printer } from "lucide-react";
 import { INITIAL_SYLLABUS, DEFAULT_RULES } from "@/lib/initialData";
 import { SyllabusItem } from "@/lib/types";
+import { useSettings } from "@/context/SettingsContext";
 
 export default function RulesSection() {
+  const { settings } = useSettings();
   const [rules, setRules] = useState<string[]>(DEFAULT_RULES);
   const [syllabusList, setSyllabusList] = useState<SyllabusItem[]>(INITIAL_SYLLABUS);
   const [selectedClass, setSelectedClass] = useState<string>("৫ম শ্রেণী");
@@ -77,6 +79,68 @@ export default function RulesSection() {
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-emerald-700" : ""}`} />
           </button>
         </div>
+      </div>
+
+      {/* Downloadable PDF Resource Cards */}
+      <div className="no-print grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {[
+          {
+            title: "মানবন্টন গাইড",
+            desc: "বিষয়ভিত্তিক নম্বর ও প্রশ্নের কাঠামো",
+            url: settings.MarksDistributionPdf || "",
+            icon: ClipboardCheck,
+            color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          },
+          {
+            title: "নমুনা প্রশ্নপত্র",
+            desc: "প্রস্তুতির জন্য মডেল প্রশ্ন",
+            url: settings.DemoQuestionsPdf || "",
+            icon: HelpCircle,
+            color: "bg-amber-50 text-amber-700 border-amber-200",
+          },
+          {
+            title: "সিলেবাস প্রিন্ট / PDF",
+            desc: "সম্পূর্ণ পাঠ্যসূচি সংরক্ষণ করুন",
+            url: settings.SyllabusPdf || "",
+            icon: Download,
+            color: "bg-teal-50 text-teal-700 border-teal-200",
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          const hasUrl = Boolean(item.url && item.url.startsWith("http"));
+          const inner = (
+            <div className="bg-white rounded-2xl border border-gray-200 hover:border-emerald-400 p-4 shadow-xs hover:shadow-md transition flex items-center gap-3.5">
+              <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${item.color}`}>
+                <Icon className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="font-bold text-sm text-gray-900 flex items-center justify-between gap-2">
+                  <span className="truncate">{item.title}</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0">
+                    {hasUrl ? "PDF" : "প্রিন্ট"}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+              </div>
+            </div>
+          );
+
+          return hasUrl ? (
+            <a key={item.title} href={item.url} target="_blank" rel="noopener noreferrer">
+              {inner}
+            </a>
+          ) : (
+            <button
+              key={item.title}
+              type="button"
+              onClick={() => window.print()}
+              className="w-full text-left cursor-pointer"
+              title="সিলেবাস ও নিয়মাবলী প্রিন্ট / PDF সংরক্ষণ করুন"
+            >
+              {inner}
+            </button>
+          );
+        })}
       </div>
 
       {/* Rules Card */}

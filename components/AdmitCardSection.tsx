@@ -17,6 +17,8 @@ import {
   Lock,
   Sparkles,
   FileText,
+  Phone,
+  Users,
 } from "lucide-react";
 import { AdmitCardData } from "../lib/types";
 import { useSettings } from "@/context/SettingsContext";
@@ -27,12 +29,26 @@ interface AdmitCardSectionProps {
   initialSearchId?: string;
 }
 
+interface PhoneMatchItem {
+  status: "approved" | "pending" | "cancelled";
+  regNo: string;
+  rollNumber: string;
+  name: string;
+  studentClass: string;
+  institution: string;
+  message?: string;
+  data?: AdmitCardData;
+}
+
 export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSectionProps) {
   const { settings } = useSettings();
+  const [searchMode, setSearchMode] = useState<"id" | "phone">("id");
   const [searchId, setSearchId] = useState(initialSearchId);
+  const [phoneQuery, setPhoneQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [admitData, setAdmitData] = useState<AdmitCardData | null>(null);
+  const [phoneMatches, setPhoneMatches] = useState<PhoneMatchItem[]>([]);
   const [isDemoPreview, setIsDemoPreview] = useState(false);
   const [statusInfo, setStatusInfo] = useState<{
     status: "pending" | "cancelled";
@@ -40,7 +56,7 @@ export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSect
     searchedId?: string;
   } | null>(null);
 
-  const siteName = settings.SiteName || "রেজাউল হাসান কয়েস লোディー বৃত্তি পরীক্ষা";
+  const siteName = settings.SiteName || "দি স্টুডেন্টস ওয়েলফেয়ার ফাউন্ডেশন বৃত্তি পরীক্ষা";
   const siteShortName = settings.SiteShortName || "SWF";
   const hotline = settings.Hotline || "০১৯৭৯৫১৩৯৯০";
   const rawExamDate = settings.ExamDate || "১৫ নভেম্বর ২০২৬";
@@ -69,6 +85,55 @@ export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSect
   }, [initialSearchId]);
 
   const handleSearch = async (overrideId?: string, isDemoClick: boolean = false) => {
+    const activeMode = overrideId ? "id" : searchMode;
+
+    if (activeMode === "phone") {
+      const cleanedPhone = phoneQuery.trim();
+      if (!cleanedPhone) {
+        setErrorMsg("দয়া করে আবেদনে ব্যবহৃত অভিভাবকের মোবাইল নম্বর লিখুন।");
+        return;
+      }
+
+      setLoading(true);
+      setErrorMsg("");
+      setStatusInfo(null);
+      setAdmitData(null);
+      setPhoneMatches([]);
+      setIsDemoPreview(false);
+
+      try {
+        const res = await fetch(`/api/admit?mode=phone&phone=${encodeURIComponent(cleanedPhone)}`);
+        const data = await res.json();
+
+        if (data.success && data.found && Array.isArray(data.matches) && data.matches.length > 0) {
+          setPhoneMatches(data.matches);
+          // Auto-open if there is a single match
+          if (data.matches.length === 1) {
+            const first = data.matches[0];
+            if (first.status === "approved" && first.data) {
+              setAdmitData(first.data);
+            } else {
+              setStatusInfo({
+                status: first.status,
+                message: first.message || "আবেদন যাচাইকরণ প্রক্রিয়াধীন রয়েছে।",
+                searchedId: first.regNo,
+              });
+            }
+          }
+        } else {
+          setErrorMsg(
+            data.message || "এই মোবাইল নম্বরে কোনো নিবন্ধিত শিক্ষার্থী পাওয়া যায়নি।"
+          );
+        }
+      } catch (err) {
+        console.error(err);
+        setErrorMsg("সার্ভার থেকে তথ্য আনতে ব্যর্থ হয়েছে। অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     const idToSearch = (overrideId || searchId).trim();
     if (!idToSearch) {
       setErrorMsg("দয়া করে রেজিস্ট্রেশন বা রোল নম্বর লিখুন।");
@@ -79,6 +144,7 @@ export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSect
     setErrorMsg("");
     setStatusInfo(null);
     setAdmitData(null);
+    setPhoneMatches([]);
     setIsDemoPreview(isDemoClick);
 
     try {
@@ -112,6 +178,21 @@ export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSect
     }
   };
 
+  const handleSelectPhoneMatch = (item: PhoneMatchItem) => {
+    setIsDemoPreview(false);
+    if (item.status === "approved" && item.data) {
+      setAdmitData(item.data);
+      setStatusInfo(null);
+    } else {
+      setAdmitData(null);
+      setStatusInfo({
+        status: item.status === "cancelled" ? "cancelled" : "pending",
+        message: item.message || "আবেদন যাচাইকরণ প্রক্রিয়াধীন রয়েছে।",
+        searchedId: item.regNo,
+      });
+    }
+  };
+
   const loadDemoCard = () => {
     setSearchId("10524");
     handleSearch("10524", true);
@@ -141,24 +222,74 @@ export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSect
         </div>
         <div>
           <h3 className="text-xl sm:text-2xl font-black text-emerald-950">
-            প্রবেশপত্র (Admit Card) সংগ্রহ
+            প্রবেশপত্র (Admit Card) ও স্ট্যাটাস সংগ্রহ
           </h3>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            আপনার রেজিস্ট্রেশন আইডি (যেমন: SWF-2026-849201) অথবা রোল নম্বর দিয়ে অনুসন্ধান করুন
+            রেজিস্ট্রেশন/রোল নম্বর অথবা অভিভাবকের মোবাইল নম্বর দিয়ে আবেদন স্ট্যাটাস ও প্রবেশপত্র খুঁজুন
           </p>
         </div>
 
+        {/* Search Mode Toggle Tabs */}
+        <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200">
+          <button
+            type="button"
+            onClick={() => {
+              setSearchMode("id");
+              setErrorMsg("");
+            }}
+            className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+              searchMode === "id"
+                ? "bg-white text-emerald-900 shadow-sm border border-emerald-200/70"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <CreditCard className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>রেজিস্ট্রেশন / রোল</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchMode("phone");
+              setErrorMsg("");
+            }}
+            className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+              searchMode === "phone"
+                ? "bg-white text-emerald-900 shadow-sm border border-emerald-200/70"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>মোবাইল নম্বর</span>
+          </button>
+        </div>
+
         <div className="space-y-3">
-          <div className="relative">
-            <input
-              type="text"
-              value={searchId}
-              onChange={(e) => setSearchId(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              placeholder="রেজিস্ট্রেশন নম্বর বা রোল লিখুন..."
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-2xl focus:border-emerald-600 focus:outline-none font-medium text-center text-base tracking-wider uppercase"
-            />
-          </div>
+          {searchMode === "id" ? (
+            <div className="relative">
+              <input
+                type="text"
+                value={searchId}
+                onChange={(e) => setSearchId(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                placeholder="যেমন: SWF-2026-849201 বা রোল নম্বর..."
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-2xl focus:border-emerald-600 focus:outline-none font-medium text-center text-base tracking-wider uppercase"
+              />
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <input
+                type="tel"
+                value={phoneQuery}
+                onChange={(e) => setPhoneQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                placeholder="আবেদনে ব্যবহৃত মোবাইল নম্বর (01XXXXXXXXX)"
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-2xl focus:border-emerald-600 focus:outline-none font-medium text-center text-base tracking-wider"
+              />
+              <p className="text-[11px] text-slate-500">
+                একই অভিভাবকের মোবাইল নম্বরে একাধিক শিক্ষার্থী নিবন্ধিত থাকলে সবার তালিকা একসাথে দেখাবে।
+              </p>
+            </div>
+          )}
 
           <button
             onClick={() => handleSearch()}
@@ -173,7 +304,7 @@ export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSect
             ) : (
               <>
                 <Search className="w-5 h-5" />
-                <span>অ্যাডমিট কার্ড খুঁজুন</span>
+                <span>{searchMode === "phone" ? "শিক্ষার্থীর তালিকা খুঁজুন" : "অ্যাডমিট কার্ড খুঁজুন"}</span>
               </>
             )}
           </button>
@@ -186,7 +317,7 @@ export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSect
           </div>
         )}
 
-        {!admitData && !statusInfo && !errorMsg && (
+        {!admitData && !statusInfo && !errorMsg && phoneMatches.length === 0 && (
           <div className="pt-2 flex items-center justify-center gap-2 text-xs text-gray-500">
             <span>পরীক্ষামূলক দেখতে চান?</span>
             <button
@@ -199,6 +330,68 @@ export default function AdmitCardSection({ initialSearchId = "" }: AdmitCardSect
           </div>
         )}
       </div>
+
+      {/* Multi-Student Results List for Phone Search */}
+      {phoneMatches.length > 0 && (
+        <div className="no-print max-w-2xl mx-auto bg-white rounded-3xl border border-emerald-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-emerald-700" />
+              <h4 className="font-black text-slate-900 text-sm sm:text-base">
+                এই মোবাইল নম্বরে নিবন্ধিত শিক্ষার্থী ({phoneMatches.length} জন)
+              </h4>
+            </div>
+            <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+              {phoneQuery}
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {phoneMatches.map((m, idx) => (
+              <div
+                key={m.regNo || idx}
+                className="p-4 rounded-2xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-black text-slate-900 text-sm">{m.name || "নাম পাওয়া যায়নি"}</span>
+                    <span
+                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                        m.status === "approved"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : m.status === "cancelled"
+                          ? "bg-red-100 text-red-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {m.status === "approved"
+                        ? "অনুমোদিত (Approved)"
+                        : m.status === "cancelled"
+                        ? "স্থগিত / বাতিল"
+                        : "যাচাই চলছে (Pending)"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    আইডি: <strong className="font-mono text-slate-700">{m.regNo}</strong> • {m.studentClass} • {m.institution}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectPhoneMatch(m)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold shrink-0 transition cursor-pointer ${
+                    m.status === "approved"
+                      ? "bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm"
+                      : "bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300"
+                  }`}
+                >
+                  {m.status === "approved" ? "প্রবেশপত্র দেখুন" : "স্ট্যাটাস দেখুন"}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ======================================================== */}
       {/* অবস্থা ১: আবেদন পেন্ডিং (পেমেন্ট যাচাই চলছে)                 */}

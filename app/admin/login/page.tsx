@@ -57,11 +57,11 @@ export default function AdminLoginPage() {
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
             <span>সেন্ট্রাল অ্যাডমিন কন্ট্রোল</span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            রেজাউল হাসান কয়েস লোদী
+          <h1 className="text-xl font-bold text-gray-900">
+            দি স্টুডেন্টস ওয়েলফেয়ার ফাউন্ডেশন
           </h1>
           <p className="text-sm text-emerald-700 font-medium mt-1">
-            বৃত্তি পরীক্ষা ২০২৬-২৭ | অ্যাডমিন লগইন
+            মেধা বৃত্তি পরীক্ষা পোর্টাল | অ্যাডমিন লগইন
           </p>
         </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useSettings } from "@/context/SettingsContext";
 import { formatImageUrl } from "@/lib/imageUtils";
 import {
@@ -53,7 +54,26 @@ function parseHeaderFontSize(val?: string, type: "site_name" | "tagline" = "site
 
 export default function Header({ activeTab, setActiveTab }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const { settings } = useSettings();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const siteNameFontSize = parseHeaderFontSize(settings.SiteNameSize, "site_name");
   const siteTaglineFontSize = parseHeaderFontSize(settings.SiteTaglineSize, "tagline");
@@ -164,73 +184,89 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
         </div>
       </nav>
 
-      {/* Mobile Drawer Navigation Menu */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 bg-slate-950/60 z-50 lg:hidden backdrop-blur-sm transition-opacity">
-          <div className="fixed top-0 right-0 w-4/5 max-w-sm h-full bg-white shadow-2xl z-50 flex flex-col justify-between overflow-y-auto">
-            <div>
-              {/* Drawer Header */}
-              <div className="p-4 bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white flex justify-between items-center shadow-sm">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-emerald-950 overflow-hidden bg-white border border-emerald-400 shrink-0">
-                    {logoUrl ? (
-                      <img src={formatImageUrl(logoUrl)} alt="Logo" className="w-full h-full object-contain p-0.5" />
-                    ) : (
-                      "SWF"
-                    )}
+      {/* Mobile Drawer Navigation Menu rendered via Portal to escape header backdrop-blur & sticky z-40 */}
+      {mounted &&
+        mobileMenuOpen &&
+        createPortal(
+          <div
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 bg-slate-950/65 z-[9999] lg:hidden backdrop-blur-sm transition-opacity"
+            role="dialog"
+            aria-modal="true"
+            aria-label="মোবাইল নেভিগেশন মেনু"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="fixed top-0 right-0 w-4/5 max-w-sm h-[100dvh] bg-white shadow-2xl z-[10000] flex flex-col justify-between overflow-y-auto"
+            >
+              <div>
+                {/* Drawer Header */}
+                <div className="p-4 bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white flex justify-between items-center shadow-sm">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-emerald-950 overflow-hidden bg-white border border-emerald-400 shrink-0">
+                      {logoUrl ? (
+                        <img src={formatImageUrl(logoUrl)} alt="Logo" className="w-full h-full object-contain p-0.5" />
+                      ) : (
+                        "SWF"
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-sm text-white line-clamp-1">{settings.SiteName}</h4>
+                      <span className="text-[10px] text-amber-300">মেনু ও নেভিগেশন</span>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-white line-clamp-1">{settings.SiteName}</h4>
-                    <span className="text-[10px] text-amber-300">মেনু ও নেভিগেশন</span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-label="মেনু বন্ধ করুন"
+                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
+
+                {/* Drawer Nav Links */}
+                <div className="p-3 space-y-1">
+                  {navItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNavClick(item.id)}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+                          isActive
+                            ? "bg-emerald-800 text-white shadow-sm font-bold"
+                            : "text-slate-700 hover:bg-slate-50 hover:text-emerald-800"
+                        }`}
+                      >
+                        <Icon className={`w-4 h-4 ${isActive ? "text-amber-300" : "text-emerald-600"}`} />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Drawer Footer CTA */}
+              <div className="p-4 border-t border-slate-100 bg-slate-50 space-y-2">
                 <button
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                  type="button"
+                  onClick={() => handleNavClick("register")}
+                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow-md text-sm"
                 >
-                  <X className="w-5 h-5" />
+                  <Sparkles className="w-4 h-4" />
+                  <span>অনলাইনে আবেদন করুন</span>
                 </button>
-              </div>
-
-              {/* Drawer Nav Links */}
-              <div className="p-3 space-y-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleNavClick(item.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
-                        isActive
-                          ? "bg-emerald-800 text-white shadow-sm font-bold"
-                          : "text-slate-700 hover:bg-slate-50 hover:text-emerald-800"
-                      }`}
-                    >
-                      <Icon className={`w-4 h-4 ${isActive ? "text-amber-300" : "text-emerald-600"}`} />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
+                <p className="text-center text-[11px] text-slate-400">
+                  হেল্পলাইন: {settings.Hotline || "০১৮২২৮৬২৯৩৯"}
+                </p>
               </div>
             </div>
-
-            {/* Drawer Footer CTA */}
-            <div className="p-4 border-t border-slate-100 bg-slate-50 space-y-2">
-              <button
-                onClick={() => handleNavClick("register")}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow-md text-sm"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>অনলাইনে আবেদন করুন</span>
-              </button>
-              <p className="text-center text-[11px] text-slate-400">
-                হেল্পলাইন: {settings.Hotline || "০১৮২২৮৬২৯৩৯"}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </header>
   );
 }

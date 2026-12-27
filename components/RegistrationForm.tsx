@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   User,
   School,
@@ -19,6 +20,10 @@ import {
   AlertTriangle,
   ArrowRight,
   Download,
+  BookOpen,
+  X,
+  Camera,
+  Check,
 } from "lucide-react";
 import { StudentApplication } from "../lib/types";
 import { useSettings } from "@/context/SettingsContext";
@@ -56,6 +61,12 @@ export default function RegistrationForm({ onGoToAdmit }: RegistrationFormProps)
   const [copiedBkash, setCopiedBkash] = useState(false);
   const [copiedReg, setCopiedReg] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const [showVisualGuide, setShowVisualGuide] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { settings, refreshSettings } = useSettings();
   const bkashNumber = settings.bKashNumber || "01721838990";
@@ -527,11 +538,59 @@ ${siteUrl}/#admit
               <FileCheck className="w-8 h-8 text-amber-300" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-black">
-              বৃত্তি পরীক্ষা ২০২৬ — অনলাইন আবেদন ফরম
+              মেধা বৃত্তি পরীক্ষা — অনলাইন আবেদন ফরম
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100 mt-1 max-w-xl mx-auto">
               ৪র্থ থেকে ৮ম শ্রেণীর শিক্ষার্থীরা নিচের সকল তথ্য নির্ভুলভাবে পূরণ করে রেজিস্ট্রেশন সম্পন্ন করুন
             </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-xs font-bold text-amber-200">
+                ফি: {regFee} টাকা (বিকাশ)
+              </span>
+              {settings.ApplicationDeadline && (
+                <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-xs font-bold text-emerald-100">
+                  শেষ তারিখ: {settings.ApplicationDeadline}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowVisualGuide(true)}
+                className="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3.5 py-1 rounded-full text-xs shadow transition cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>সচিত্র আবেদন গাইড দেখুন</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Step Progress Strip */}
+          <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-10 py-3">
+            <div className="grid grid-cols-4 gap-2 text-[11px] font-bold text-center">
+              {[
+                { num: "১", label: "শিক্ষার্থীর তথ্য", done: Boolean(formData.name && formData.fatherName && photoPreview) },
+                { num: "২", label: "প্রতিষ্ঠান ও শ্রেণী", done: Boolean(formData.institution && formData.studentClass) },
+                { num: "৩", label: "অভিভাবকের যোগাযোগ", done: Boolean(formData.guardianPhone && formData.email) },
+                { num: "৪", label: "বিকাশ পেমেন্ট", done: Boolean(formData.senderBkash && payShotPreview) },
+              ].map((step) => (
+                <div
+                  key={step.num}
+                  className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border transition ${
+                    step.done
+                      ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                      : "bg-white border-slate-200 text-slate-500"
+                  }`}
+                >
+                  <span
+                    className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0 font-black ${
+                      step.done ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700"
+                    }`}
+                  >
+                    {step.done ? <Check className="w-3 h-3" /> : step.num}
+                  </span>
+                  <span className="hidden sm:inline truncate">{step.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <form onSubmit={handleReviewForm} className="p-6 sm:p-10 space-y-8">
@@ -647,10 +706,11 @@ ${siteUrl}/#admit
                   </select>
                 </div>
 
-                {/* Photo Upload with Live Preview */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                    শিক্ষার্থীর ছবি আপলোড *
+                {/* Photo Upload with Live Preview & Checklist Pills */}
+                <div className="sm:col-span-2 bg-emerald-50/40 border border-emerald-200/70 rounded-2xl p-4 space-y-2.5">
+                  <label className="flex items-center gap-1.5 text-sm font-bold text-gray-800">
+                    <Camera className="w-4 h-4 text-emerald-700" />
+                    <span>শিক্ষার্থীর পাসপোর্ট সাইজ ছবি আপলোড *</span>
                   </label>
                   <div className="flex items-center gap-4">
                     <input
@@ -658,15 +718,33 @@ ${siteUrl}/#admit
                       accept="image/*"
                       required
                       onChange={handlePhotoUpload}
-                      className="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-gray-300 rounded-xl"
+                      className="w-full text-xs text-gray-600 bg-white file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-gray-300 rounded-xl"
                     />
                     {photoPreview && (
-                      <div className="w-12 h-14 border-2 border-emerald-500 rounded-lg overflow-hidden shrink-0">
+                      <div className="w-14 h-16 border-2 border-emerald-500 rounded-xl overflow-hidden shrink-0 shadow-sm bg-white">
                         <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
                       </div>
                     )}
                   </div>
-                  <span className="text-[11px] text-gray-400 mt-1 block">সর্বোচ্চ ২ MB (Passport Size Image)</span>
+                  {/* 5 Clear Photo Quality Checklist Pills */}
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {[
+                      "সাম্প্রতিক ছবি",
+                      "সাদা/এক রঙের ব্যাকগ্রাউন্ড",
+                      "মুখ স্পষ্ট হতে হবে",
+                      "স্কুল ড্রেস / ফরমাল পোশাক",
+                      "সেলফি বা ফিল্টার নয়",
+                    ].map((rule) => (
+                      <span
+                        key={rule}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"
+                      >
+                        <Check className="w-3 h-3 text-emerald-600" />
+                        <span>{rule}</span>
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-[11px] text-gray-500 block">সর্বোচ্চ ২ MB (JPG / PNG / WEBP)</span>
                 </div>
               </div>
             </div>
@@ -878,6 +956,111 @@ ${siteUrl}/#admit
           </form>
         </div>
       )}
+
+      {/* Visual Step-by-Step Guide Modal via Portal */}
+      {mounted &&
+        showVisualGuide &&
+        createPortal(
+          <div
+            onClick={() => setShowVisualGuide(false)}
+            className="fixed inset-0 z-[9999] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="সচিত্র আবেদন গাইড"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
+            >
+              <div className="bg-gradient-to-r from-slate-950 via-[#032e24] to-emerald-950 text-white p-5 sm:p-6 flex items-center justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>ধাপে ধাপে নির্দেশিকা</span>
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-black mt-1">
+                    অনলাইনে আবেদন করার সচিত্র গাইড
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowVisualGuide(false)}
+                  aria-label="বন্ধ করুন"
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-5 sm:p-6 overflow-y-auto space-y-3.5">
+                {[
+                  {
+                    step: "ধাপ ১",
+                    title: "শিক্ষার্থীর সঠিক তথ্য লিখুন",
+                    desc: "শিক্ষার্থীর পূর্ণ নাম (অ্যাডমিট কার্ড ও সনদে যেভাবে থাকবে), পিতা-মাতার নাম, জন্ম তারিখ, শিক্ষা প্রতিষ্ঠান ও শ্রেণী নির্ভুলভাবে পূরণ করুন।",
+                    tip: "স্বয়ংক্রিয়ভাবে তৈরি হওয়া রেজিস্ট্রেশন আইডিটি নোট করে রাখুন।",
+                    color: "bg-emerald-600",
+                  },
+                  {
+                    step: "ধাপ ২",
+                    title: "স্পষ্ট পাসপোর্ট সাইজ ছবি আপলোড",
+                    desc: "এক রঙের পরিষ্কার ব্যাকগ্রাউন্ডে তোলা শিক্ষার্থীর সাম্প্রতিক ছবি (সর্বোচ্চ ২ MB) আপলোড করুন। সেলফি বা ঝাপসা ছবি এড়িয়ে চলুন।",
+                    tip: "স্কুল ড্রেস বা ফরমাল পোশাকের ছবি সবচেয়ে ভালো।",
+                    color: "bg-teal-600",
+                  },
+                  {
+                    step: "ধাপ ৩",
+                    title: `বিকাশে রেজিস্ট্রেশন ফি (${regFee} টাকা) Send Money করুন`,
+                    desc: `আপনার বিকাশ অ্যাপ থেকে ${bkashNumber} নম্বরে ${regFee} টাকা Send Money করুন। রেফারেন্স ঘরে আপনার রেজিস্ট্রেশন আইডি লিখে স্ক্রিনশট নিন।`,
+                    tip: "ফর্মে যে নম্বর থেকে টাকা পাঠিয়েছেন সেই নম্বর ও স্ক্রিনশট যুক্ত করুন।",
+                    color: "bg-pink-600",
+                  },
+                  {
+                    step: "ধাপ ৪",
+                    title: "A4 প্রিভিউ যাচাই ও চূড়ান্ত সাবমিট",
+                    desc: "'আবেদনপত্র চূড়ান্তভাবে যাচাই করুন' বাটনে ক্লিক করে পুরো ফর্মটি মিলিয়ে দেখুন। সব ঠিক থাকলে চূড়ান্তভাবে জমা দিন।",
+                    tip: "জমা দেওয়ার সাথে সাথেই PDF আবেদনপত্র ডাউনলোড করতে পারবেন।",
+                    color: "bg-amber-600",
+                  },
+                  {
+                    step: "ধাপ ৫",
+                    title: "স্ট্যাটাস যাচাই ও প্রবেশপত্র সংগ্রহ",
+                    desc: "কর্তৃপক্ষ পেমেন্ট যাচাই করার পর 'এডমিট কার্ড' ট্যাবে গিয়ে রেজিস্ট্রেশন নম্বর অথবা অভিভাবকের মোবাইল নম্বর দিয়েই প্রবেশপত্র ডাউনলোড করতে পারবেন।",
+                    tip: "স্লিপ হারিয়ে গেলেও অভিভাবকের মোবাইল নম্বর দিয়ে সহজেই খুঁজে পাওয়া যাবে।",
+                    color: "bg-slate-800",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.step}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 flex items-start gap-3.5"
+                  >
+                    <span
+                      className={`${item.color} text-white text-[11px] font-black px-2.5 py-1 rounded-xl shrink-0 shadow-xs`}
+                    >
+                      {item.step}
+                    </span>
+                    <div className="space-y-1">
+                      <h4 className="font-bold text-sm text-slate-900">{item.title}</h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                      <p className="text-[11px] font-semibold text-emerald-700">💡 {item.tip}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-4 border-t border-slate-100 bg-slate-50 text-right">
+                <button
+                  type="button"
+                  onClick={() => setShowVisualGuide(false)}
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow cursor-pointer"
+                >
+                  বুঝেছি, ফর্ম পূরণ শুরু করি
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

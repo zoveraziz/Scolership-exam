@@ -13,7 +13,7 @@ export default function ResultSection() {
   const [errorMsg, setErrorMsg] = useState("");
   const [resultData, setResultData] = useState<ExamResultData | null>(null);
 
-  const siteName = settings.SiteName || "রেজাউল হাসান কয়েস লোদী বৃত্তি পরীক্ষা";
+  const siteName = settings.SiteName || "দি স্টুডেন্টস ওয়েলফেয়ার ফাউন্ডেশন বৃত্তি পরীক্ষা";
   const siteShortName = settings.SiteShortName || "SWF";
 
   const handleSearch = async () => {

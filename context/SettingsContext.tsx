@@ -39,7 +39,7 @@ export interface SiteSettings {
 }
 
 const defaultSettings: SiteSettings = {
-  SiteName: "রেজাউল হাসান কয়েস লোদী বৃত্তি পরীক্ষা",
+  SiteName: "দি স্টুডেন্টস ওয়েলফেয়ার ফাউন্ডেশন বৃত্তি পরীক্ষা",
   SiteShortName: "SWF",
   SiteTagline: "শিক্ষা, সেবা ও মেধা মূল্যায়নে অগ্রগামী",
   Hotline: "০১৮২২৮৬২৯৩৯",

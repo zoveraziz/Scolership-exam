@@ -17,6 +17,8 @@ import AboutSection from "@/components/AboutSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import ExamCountdownTimer from "@/components/ExamCountdownTimer";
+import ExamDetailsSection from "@/components/ExamDetailsSection";
+import ClassGroupsSection from "@/components/ClassGroupsSection";
 import HowToApplySteps from "@/components/HowToApplySteps";
 import ScholarshipRewards from "@/components/ScholarshipRewards";
 import FAQSection from "@/components/FAQSection";
@@ -24,7 +26,7 @@ import FloatingSupportWidget from "@/components/FloatingSupportWidget";
 import { INITIAL_MESSAGES } from "@/lib/initialData";
 import { DignitaryMessage } from "@/lib/types";
 import { formatImageUrl } from "@/lib/imageUtils";
-import { User, Quote, Search } from "lucide-react";
+import { User, Quote, Search, Sparkles, ArrowRight, BookOpen } from "lucide-react";
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<string>("home");
@@ -114,6 +116,15 @@ export default function HomePage() {
               />
             </div>
 
+            {/* At-a-Glance Exam Details, Venues Modal & PDF Downloads */}
+            <ExamDetailsSection onViewRules={() => switchTab("rules")} />
+
+            {/* Interactive Class/Group Cards & Marks Distribution Modal */}
+            <ClassGroupsSection
+              onApply={() => switchTab("register")}
+              onViewRules={() => switchTab("rules")}
+            />
+
             {/* Step-by-Step Application Guide */}
             <HowToApplySteps onApplyClick={() => switchTab("register")} />
 
@@ -131,6 +142,45 @@ export default function HomePage() {
 
             {/* Frequently Asked Questions (FAQ) */}
             <FAQSection />
+
+            {/* Bottom Conversion CTA Banner */}
+            <section className="max-w-6xl mx-auto px-4 pb-12 pt-4">
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#032e24] to-emerald-950 text-white p-8 sm:p-12 shadow-2xl border border-emerald-800/40 text-center space-y-5">
+                <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#34d399_1px,transparent_1px)] [background-size:22px_22px] pointer-events-none" />
+                <div className="absolute -top-20 right-10 w-64 h-64 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="relative z-10 space-y-4 max-w-2xl mx-auto">
+                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-bold">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>সীমিত সময়ের জন্য অনলাইন রেজিস্ট্রেশন খোলা আছে</span>
+                  </div>
+                  <h2 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                    নিজের মেধা যাচাইয়ের জন্য প্রস্তুত?
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    মাত্র ২ মিনিটেই অনলাইনে আবেদন সম্পন্ন করুন এবং তাৎক্ষণিকভাবে অফিশিয়াল রেজিস্ট্রেশন স্লিপ ডাউনলোড করে রাখুন।
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => switchTab("register")}
+                      className="group inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black px-7 py-3.5 rounded-2xl shadow-xl shadow-amber-500/20 transition-all hover:-translate-y-0.5 text-sm sm:text-base cursor-pointer"
+                    >
+                      <Sparkles className="w-4 h-4 text-emerald-950" />
+                      <span>এখনই অনলাইনে আবেদন করুন</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchTab("rules")}
+                      className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold px-6 py-3.5 rounded-2xl transition text-sm sm:text-base cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4 text-emerald-300" />
+                      <span>নিয়মাবলী ও সিলেবাস</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         )}
 
