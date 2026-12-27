@@ -25,29 +25,103 @@ export async function GET() {
 
     let dynamicSyllabus: SyllabusItem[] = [];
     if (syllabusRows && syllabusRows.length > 1) {
-      for (let i = 1; i < syllabusRows.length; i++) {
-        const row = syllabusRows[i];
-        if (!row || !row[0]) continue;
-        const studentClass = String(row[0]).trim();
-        const bangla = String(row[1] || "").trim();
-        const english = String(row[2] || "").trim();
-        const math = String(row[3] || "").trim();
-        const gkScience = String(row[4] || "").trim();
-        const totalMarksNum = Number(String(row[5] || "100").replace(/[^0-9]/g, "")) || 100;
-        const duration = String(row[6] || "২ ঘণ্টা ৩০ মিনিট").trim();
+      const toEnglishNum = (val: any) =>
+        String(val || "")
+          .replace(/[০-৯]/g, (d) => {
+            const map: Record<string, string> = {
+              "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4",
+              "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9",
+            };
+            return map[d] || d;
+          })
+          .trim();
 
-        dynamicSyllabus.push({
-          id: `syl-${i}`,
-          studentClass,
-          totalMarks: totalMarksNum,
-          examDuration: duration,
-          subjects: [
-            { name: "বাংলা", topics: bangla || "নির্বাচিত পাঠ ও ব্যাকরণ", marks: 25 },
-            { name: "ইংরেজি", topics: english || "Grammar, Comprehension, Vocabulary", marks: 25 },
-            { name: "গণিত", topics: math || "পাটিগণিত, জ্যামিতি ও সাধারণ অংক", marks: 30 },
-            { name: "বিজ্ঞান ও সাধারণ জ্ঞান", topics: gkScience || "বিজ্ঞান, পরিবেশ ও সাম্প্রতিক সাধারণ জ্ঞান", marks: 20 },
-          ],
-        });
+      const headerRow = (syllabusRows[0] || []).map((h: any) => String(h || "").trim().toLowerCase());
+      const isSubjectPerRowHeader =
+        headerRow.some((h) => h.includes("বিষয়") || h.includes("বিষয়") || h.includes("subject")) &&
+        headerRow.some((h) => h.includes("নম্বর") || h.includes("marks") || h.includes("টপিক") || h.includes("topic"));
+
+      // Detect if same class repeats across rows (one row per subject format: Class | Subject | Topics | Marks | Duration)
+      const seenClasses = new Set<string>();
+      let hasRepeatedClass = false;
+      for (let i = 1; i < syllabusRows.length; i++) {
+        const cls = String(syllabusRows[i]?.[0] || "").trim();
+        if (!cls) continue;
+        if (seenClasses.has(cls)) {
+          hasRepeatedClass = true;
+          break;
+        }
+        seenClasses.add(cls);
+      }
+
+      if (isSubjectPerRowHeader || hasRepeatedClass) {
+        const groupedMap = new Map<string, SyllabusItem>();
+
+        for (let i = 1; i < syllabusRows.length; i++) {
+          const row = syllabusRows[i];
+          if (!row || !row[0]) continue;
+
+          const studentClass = String(row[0]).trim();
+          const subjectName = String(row[1] || "").trim();
+          const topics = String(row[2] || "").trim();
+          const marksNum = Number(toEnglishNum(row[3]).replace(/[^0-9]/g, "")) || 0;
+          const duration = String(row[4] || "").trim();
+
+          if (!groupedMap.has(studentClass)) {
+            groupedMap.set(studentClass, {
+              id: `syl-${groupedMap.size + 1}`,
+              studentClass,
+              totalMarks: 0,
+              examDuration: duration || "২ ঘণ্টা",
+              subjects: [],
+            });
+          }
+
+          const entry = groupedMap.get(studentClass)!;
+          if (duration && (!entry.examDuration || entry.examDuration === "২ ঘণ্টা")) {
+            entry.examDuration = duration;
+          }
+
+          if (subjectName) {
+            entry.subjects.push({
+              name: subjectName,
+              topics: topics || "নির্ধারিত পাঠ্যসূচি",
+              marks: marksNum || 25,
+            });
+            entry.totalMarks += marksNum || 25;
+          }
+        }
+
+        dynamicSyllabus = Array.from(groupedMap.values()).map((item) => ({
+          ...item,
+          totalMarks: item.totalMarks || 100,
+        }));
+      } else {
+        // Legacy wide format: Class | Bangla | English | Math | GK | TotalMarks | Duration
+        for (let i = 1; i < syllabusRows.length; i++) {
+          const row = syllabusRows[i];
+          if (!row || !row[0]) continue;
+          const studentClass = String(row[0]).trim();
+          const bangla = String(row[1] || "").trim();
+          const english = String(row[2] || "").trim();
+          const math = String(row[3] || "").trim();
+          const gkScience = String(row[4] || "").trim();
+          const totalMarksNum = Number(toEnglishNum(row[5] || "100").replace(/[^0-9]/g, "")) || 100;
+          const duration = String(row[6] || "২ ঘণ্টা ৩০ মিনিট").trim();
+
+          dynamicSyllabus.push({
+            id: `syl-${i}`,
+            studentClass,
+            totalMarks: totalMarksNum,
+            examDuration: duration,
+            subjects: [
+              { name: "বাংলা", topics: bangla || "নির্বাচিত পাঠ ও ব্যাকরণ", marks: 25 },
+              { name: "ইংরেজি", topics: english || "Grammar, Comprehension, Vocabulary", marks: 25 },
+              { name: "গণিত", topics: math || "পাটিগণিত, জ্যামিতি ও সাধারণ অংক", marks: 30 },
+              { name: "বিজ্ঞান ও সাধারণ জ্ঞান", topics: gkScience || "বিজ্ঞান, পরিবেশ ও সাম্প্রতিক সাধারণ জ্ঞান", marks: 20 },
+            ],
+          });
+        }
       }
     }
 

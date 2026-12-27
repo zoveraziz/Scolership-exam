@@ -18,7 +18,6 @@ import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import ExamCountdownTimer from "@/components/ExamCountdownTimer";
 import ExamDetailsSection from "@/components/ExamDetailsSection";
-import ClassGroupsSection from "@/components/ClassGroupsSection";
 import HowToApplySteps from "@/components/HowToApplySteps";
 import ScholarshipRewards from "@/components/ScholarshipRewards";
 import FAQSection from "@/components/FAQSection";
@@ -116,13 +115,10 @@ export default function HomePage() {
               />
             </div>
 
-            {/* At-a-Glance Exam Details, Venues Modal & PDF Downloads */}
-            <ExamDetailsSection onViewRules={() => switchTab("rules")} />
-
-            {/* Interactive Class/Group Cards & Marks Distribution Modal */}
-            <ClassGroupsSection
-              onApply={() => switchTab("register")}
+            {/* At-a-Glance Exam Details, Venues Modal & Compact Class Syllabus Pills */}
+            <ExamDetailsSection
               onViewRules={() => switchTab("rules")}
+              onApply={() => switchTab("register")}
             />
 
             {/* Step-by-Step Application Guide */}

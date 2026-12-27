@@ -8,17 +8,18 @@ import {
   Clock,
   MapPin,
   FileText,
-  Download,
   ExternalLink,
   BookOpen,
-  ClipboardCheck,
-  HelpCircle,
   X,
   CheckCircle2,
   Navigation,
   Sparkles,
+  GraduationCap,
+  ArrowRight,
 } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
+import { INITIAL_SYLLABUS } from "@/lib/initialData";
+import { SyllabusItem } from "@/lib/types";
 import {
   parseBengaliOrStandardDate,
   buildGoogleCalendarUrl,
@@ -26,6 +27,7 @@ import {
 
 interface ExamDetailsSectionProps {
   onViewRules: () => void;
+  onApply: () => void;
 }
 
 interface VenueItem {
@@ -35,28 +37,57 @@ interface VenueItem {
   mapUrl?: string;
 }
 
-export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionProps) {
+function parseMarksNumber(raw: string | number): number {
+  const bnToEn = String(raw || "0").replace(/[০-৯]/g, (d) => {
+    const map: Record<string, string> = {
+      "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4",
+      "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9",
+    };
+    return map[d] || d;
+  });
+  const match = bnToEn.match(/\d+/);
+  return match ? parseInt(match[0], 10) : 0;
+}
+
+export default function ExamDetailsSection({ onViewRules, onApply }: ExamDetailsSectionProps) {
   const { settings } = useSettings();
   const [venuesOpen, setVenuesOpen] = useState(false);
+  const [syllabusList, setSyllabusList] = useState<SyllabusItem[]>(INITIAL_SYLLABUS);
+  const [selectedClassItem, setSelectedClassItem] = useState<SyllabusItem | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    const loadSyllabus = async () => {
+      try {
+        const res = await fetch("/api/rules-syllabus?t=" + Date.now(), { cache: "no-store" });
+        const json = await res.json();
+        if (json.success && Array.isArray(json.syllabus) && json.syllabus.length > 0) {
+          setSyllabusList(json.syllabus);
+        }
+      } catch {
+        // Keep INITIAL_SYLLABUS fallback
+      }
+    };
+    loadSyllabus();
   }, []);
 
   useEffect(() => {
-    if (!venuesOpen) return;
+    if (!venuesOpen && !selectedClassItem) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setVenuesOpen(false);
+      if (e.key === "Escape") {
+        setVenuesOpen(false);
+        setSelectedClassItem(null);
+      }
     };
     window.addEventListener("keydown", onEsc);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onEsc);
     };
-  }, [venuesOpen]);
+  }, [venuesOpen, selectedClassItem]);
 
   const examDateDisplay = settings.ExamDate || "২৭ ফেব্রুয়ারি ২০২৭";
   const examTimeDisplay = settings.ExamTime || "সকাল ১০:০০ টা – ১১:৩০ টা";
@@ -80,8 +111,6 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
     [settings.SiteName, settings.Hotline, primaryCenter, examTarget]
   );
 
-  // Parse optional comma/newline separated venues from Google Sheet Settings.ExamVenues
-  // Format supported: "101|আম্বরখানা গার্লস স্কুল এন্ড কলেজ|আম্বরখানা, সিলেট" OR simple names
   const venues: VenueItem[] = useMemo(() => {
     const raw = (settings.ExamVenues || "").trim();
     if (raw) {
@@ -110,7 +139,6 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
       }
     }
 
-    // Default clean structured prototype venues anchored by primaryCenter
     return [
       {
         code: "কোড ১০১",
@@ -139,35 +167,8 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
     ];
   }, [settings.ExamVenues, primaryCenter]);
 
-  const pdfResources = [
-    {
-      title: "বিষয়ভিত্তিক মানবন্টন",
-      subtitle: "Marks Distribution",
-      desc: "কোন বিষয়ে কত নম্বর এবং প্রশ্নের কাঠামো বিস্তারিত জানুন",
-      url: settings.MarksDistributionPdf || "",
-      icon: ClipboardCheck,
-      accent: "emerald",
-    },
-    {
-      title: "নমুনা প্রশ্নপত্র",
-      subtitle: "Model / Demo Questions",
-      desc: "বিগত বছরের ও মডেল প্রশ্নপত্র দেখে প্রস্তুতি যাচাই করুন",
-      url: settings.DemoQuestionsPdf || "",
-      icon: HelpCircle,
-      accent: "amber",
-    },
-    {
-      title: "সম্পূর্ণ পাঠ্যসূচি (সিলেবাস)",
-      subtitle: "Full Class Syllabus",
-      desc: "৪র্থ থেকে ৮ম শ্রেণীর পূর্ণাঙ্গ অধ্যায়ভিত্তিক সিলেবাস",
-      url: settings.SyllabusPdf || "",
-      icon: BookOpen,
-      accent: "teal",
-    },
-  ];
-
   return (
-    <section className="max-w-6xl mx-auto px-4 py-10 space-y-8">
+    <section className="max-w-6xl mx-auto px-4 py-10 space-y-6">
       {/* Section Heading */}
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-bold">
@@ -178,11 +179,11 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
           এক নজরে পরীক্ষার গুরুত্বপূর্ণ তথ্য
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
-          ক্যালেন্ডারে তারিখটি সংরক্ষণ করুন এবং পরীক্ষার কেন্দ্র ও প্রশ্নের কাঠামো আগে থেকেই জেনে নিন
+          ক্যালেন্ডারে তারিখটি সংরক্ষণ করুন এবং পরীক্ষার কেন্দ্র ও শ্রেণীভিত্তিক মানবন্টন এক ক্লিকে জেনে নিন
         </p>
       </div>
 
-      {/* 4 Luxury Info Cards with Colored Top Borders */}
+      {/* 4 Clean At-a-Glance Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Exam Date */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between relative overflow-hidden">
@@ -283,7 +284,6 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
               </span>
               <h3 className="text-lg font-black text-slate-900 mt-0.5">মোট ১০০ নম্বর</h3>
             </div>
-            {/* Visual Ratio Bar */}
             <div className="space-y-1.5 pt-0.5">
               <div className="flex justify-between text-[11px] font-bold">
                 <span className="text-emerald-700">বহুনির্বাচনী (MCQ)</span>
@@ -294,7 +294,7 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
                 <div className="w-[30%] bg-amber-400 h-full" />
               </div>
               <p className="text-[11px] text-slate-500">
-                বাংলা, ইংরেজি, গণিত ও সাধারণ জ্ঞান/বিজ্ঞান
+                বাংলা, ইংরেজি, গণিত ও বিজ্ঞান/সাধারণ জ্ঞান
               </p>
             </div>
           </div>
@@ -304,81 +304,38 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
             className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 hover:text-emerald-700 transition-colors cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>বিস্তারিত নিয়মাবলী ও সিলেবাস →</span>
+            <span>সম্পূর্ণ সিলেবাস ও পিডিএফ →</span>
           </button>
         </div>
       </div>
 
-      {/* 3 PDF / Resource Download Cards */}
-      <div className="bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      {/* Compact Single-Line Class Syllabus Pill Bar (Replaces bulky 5-card grid) */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs px-4 sm:px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-3.5">
+        <div className="flex items-center gap-2.5 text-center md:text-left">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+            <GraduationCap className="w-5 h-5" />
+          </div>
           <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-              <Download className="w-4 h-4 text-emerald-700" />
-              <span>প্রস্তুতি সহায়িকা ও পিডিএফ ডাউনলোড</span>
+            <h3 className="text-sm font-black text-slate-900">
+              শ্রেণীভিত্তিক মানবন্টন ও সিলেবাস প্রিভিউ
             </h3>
-            <p className="text-xs text-slate-500">
-              পরীক্ষার আগে মানবন্টন, সিলেবাস ও নমুনা প্রশ্নপত্র দেখে প্রস্তুতি নিন
+            <p className="text-[11px] text-slate-500">
+              যেকোনো শ্রেণীতে ক্লিক করে দ্রুত নম্বর বিভাজন দেখুন
             </p>
           </div>
-          <span className="text-[11px] font-bold text-emerald-800 bg-emerald-100/80 px-3 py-1 rounded-full self-start sm:self-auto">
-            বিনামূল্যে সংগ্রহযোগ্য
-          </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          {pdfResources.map((res) => {
-            const Icon = res.icon;
-            const hasExternalPdf = Boolean(res.url && res.url.startsWith("http"));
-            const accentStyles =
-              res.accent === "emerald"
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200 group-hover:bg-emerald-700 group-hover:text-white"
-                : res.accent === "amber"
-                ? "bg-amber-50 text-amber-700 border-amber-200 group-hover:bg-amber-500 group-hover:text-slate-950"
-                : "bg-teal-50 text-teal-700 border-teal-200 group-hover:bg-teal-700 group-hover:text-white";
-
-            const cardContent = (
-              <div className="group h-full bg-white rounded-2xl border border-slate-200 hover:border-emerald-300 p-4 flex items-start gap-3.5 shadow-xs hover:shadow-md transition-all">
-                <div
-                  className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${accentStyles}`}
-                >
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-bold text-sm text-slate-900 group-hover:text-emerald-800 transition-colors">
-                      {res.title}
-                    </h4>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">
-                      {hasExternalPdf ? "PDF" : "দেখুন"}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 leading-relaxed">{res.desc}</p>
-                </div>
-              </div>
-            );
-
-            return hasExternalPdf ? (
-              <a
-                key={res.title}
-                href={res.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block"
-              >
-                {cardContent}
-              </a>
-            ) : (
-              <button
-                key={res.title}
-                type="button"
-                onClick={onViewRules}
-                className="block w-full text-left cursor-pointer"
-              >
-                {cardContent}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {syllabusList.map((item) => (
+            <button
+              key={item.id || item.studentClass}
+              type="button"
+              onClick={() => setSelectedClassItem(item)}
+              className="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-emerald-700 text-slate-800 hover:text-white border border-slate-200 hover:border-emerald-700 font-bold text-xs transition-all cursor-pointer shadow-2xs"
+            >
+              {item.studentClass}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -397,7 +354,6 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
               onClick={(e) => e.stopPropagation()}
               className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
             >
-              {/* Modal Header */}
               <div className="bg-gradient-to-r from-slate-950 via-[#032e24] to-emerald-950 text-white p-5 sm:p-6 flex items-center justify-between gap-4">
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300 uppercase tracking-wider">
@@ -418,12 +374,11 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
                 </button>
               </div>
 
-              {/* Modal Body */}
               <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
                 <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <span>
-                    পরীক্ষার দিন সকাল <strong>৯:৩০ মিনিটের মধ্যে</strong> (৩০ মিনিট পূর্বে) প্রিন্টকৃত প্রবেশপত্র ও কলমসহ নিজ নির্ধারিত কেন্দ্রে উপস্থিত থাকার জন্য অনুরোধ করা হলো।
+                    পরীক্ষার দিন পরীক্ষা শুরুর অন্তত <strong>৩০ মিনিট পূর্বে</strong> প্রিন্টকৃত প্রবেশপত্র ও কলমসহ নিজ নির্ধারিত কেন্দ্রে উপস্থিত থাকার জন্য অনুরোধ করা হলো।
                   </span>
                 </div>
 
@@ -453,6 +408,117 @@ export default function ExamDetailsSection({ onViewRules }: ExamDetailsSectionPr
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Class Syllabus & Marks Modal via Portal */}
+      {mounted &&
+        selectedClassItem &&
+        createPortal(
+          <div
+            onClick={() => setSelectedClassItem(null)}
+            className="fixed inset-0 z-[9999] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedClassItem.studentClass} সিলেবাস ও মানবন্টন`}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-3xl max-w-xl w-full max-h-[88vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
+            >
+              <div className="bg-gradient-to-r from-slate-950 via-[#032e24] to-emerald-950 text-white p-5 sm:p-6 flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>শ্রেণীভিত্তিক মানবন্টন ও সিলেবাস</span>
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black">{selectedClassItem.studentClass}</h3>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-xs font-bold bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full text-emerald-100">
+                      মোট পূর্ণমান: {selectedClassItem.totalMarks} নম্বর
+                    </span>
+                    <span className="text-xs font-bold bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full text-amber-200">
+                      সময়: {selectedClassItem.examDuration || "২ ঘণ্টা"}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedClassItem(null)}
+                  aria-label="বন্ধ করুন"
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-5 sm:p-6 overflow-y-auto space-y-3.5">
+                {selectedClassItem.subjects.map((sub, i) => {
+                  const numMarks = parseMarksNumber(sub.marks);
+                  const total = selectedClassItem.totalMarks || 100;
+                  const pct = Math.min(100, Math.max(8, Math.round((numMarks / total) * 100)));
+                  const barColors = [
+                    "bg-emerald-600",
+                    "bg-amber-500",
+                    "bg-teal-600",
+                    "bg-sky-600",
+                    "bg-indigo-600",
+                  ];
+                  return (
+                    <div
+                      key={i}
+                      className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          {sub.name}
+                        </span>
+                        <span className="text-xs font-black text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                          {sub.marks} নম্বর
+                        </span>
+                      </div>
+
+                      <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${barColors[i % barColors.length]}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+
+                      <p className="text-xs text-slate-600 leading-relaxed">{sub.topics}</p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedClassItem(null);
+                    onViewRules();
+                  }}
+                  className="text-xs font-bold text-slate-600 hover:text-emerald-800 underline underline-offset-4 cursor-pointer"
+                >
+                  সম্পূর্ণ সিলেবাস ও পিডিএফ দেখুন
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedClassItem(null);
+                    onApply();
+                  }}
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black px-5 py-2.5 rounded-xl shadow-md text-xs sm:text-sm cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-emerald-950" />
+                  <span>{selectedClassItem.studentClass}-তে আবেদন করুন</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </div>,

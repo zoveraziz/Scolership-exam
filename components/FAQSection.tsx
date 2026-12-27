@@ -15,6 +15,7 @@ export default function FAQSection() {
   const bkash = settings.bKashNumber || "01721838990";
   const hotline = settings.Hotline || "০১৮২২৮৬২৯৩৯";
 
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const defaultFaqs: FAQItem[] = [
@@ -97,46 +98,77 @@ export default function FAQSection() {
         </p>
       </div>
 
-      {/* Accordion List */}
-      <div className="space-y-3.5">
-        {faqs.map((item, index) => {
-          const isOpen = openIndex === index;
-          return (
-            <div
-              key={index}
-              className={`bg-white rounded-3xl border transition-all duration-200 overflow-hidden ${
-                isOpen
-                  ? "border-emerald-500/50 shadow-md shadow-emerald-900/5"
-                  : "border-slate-200/80 shadow-xs hover:border-slate-300"
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => toggle(index)}
-                className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-slate-900 hover:text-emerald-800 transition-colors"
-              >
-                <span className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 text-xs flex items-center justify-center font-bold shrink-0 font-display">
-                    {index + 1}
-                  </span>
-                  <span>{item.q}</span>
-                </span>
-                <ChevronDown
-                  className={`w-5 h-5 text-slate-400 transition-transform shrink-0 ${
-                    isOpen ? "rotate-180 text-emerald-700" : ""
-                  }`}
-                />
-              </button>
+      {/* Collapsible Master Bar so Homepage Stays Clean & Compact */}
+      <button
+        type="button"
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="w-full bg-white hover:bg-emerald-50/40 rounded-3xl border border-slate-200 hover:border-emerald-300 shadow-sm p-5 sm:p-6 flex items-center justify-between gap-4 transition-all cursor-pointer text-left"
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+            <HelpCircle className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h4 className="font-black text-slate-900 text-sm sm:text-base">
+              {isExpanded
+                ? `সকল প্রশ্নোত্তর লুকান (${faqs.length}টি)`
+                : `সকল ${faqs.length}টি প্রশ্ন ও উত্তর পড়ুন`}
+            </h4>
+            <p className="text-xs text-slate-500 mt-0.5 truncate">
+              আবেদন পদ্ধতি, বিকাশ ফি, এডমিট কার্ড, সময় ও ফলাফল সংক্রান্ত সাধারণ উত্তর
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs shrink-0">
+          <span>{isExpanded ? "বন্ধ করুন" : "খুলুন"}</span>
+          <ChevronDown
+            className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-180 text-emerald-700" : ""}`}
+          />
+        </span>
+      </button>
 
-              {isOpen && (
-                <div className="px-6 pb-6 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 font-normal bg-slate-50/50">
-                  {item.a}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      {/* Accordion List (Expanded on Demand) */}
+      {isExpanded && (
+        <div className="space-y-3 mt-4">
+          {faqs.map((item, index) => {
+            const isOpen = openIndex === index;
+            return (
+              <div
+                key={index}
+                className={`bg-white rounded-3xl border transition-all duration-200 overflow-hidden ${
+                  isOpen
+                    ? "border-emerald-500/50 shadow-md shadow-emerald-900/5"
+                    : "border-slate-200/80 shadow-xs hover:border-slate-300"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggle(index)}
+                  className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-slate-900 hover:text-emerald-800 transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 text-xs flex items-center justify-center font-bold shrink-0 font-display">
+                      {index + 1}
+                    </span>
+                    <span>{item.q}</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-5 h-5 text-slate-400 transition-transform shrink-0 ${
+                      isOpen ? "rotate-180 text-emerald-700" : ""
+                    }`}
+                  />
+                </button>
+
+                {isOpen && (
+                  <div className="px-6 pb-6 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 font-normal bg-slate-50/50">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Help box */}
       <div className="mt-8 p-5 rounded-3xl bg-slate-950 text-slate-300 border border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
