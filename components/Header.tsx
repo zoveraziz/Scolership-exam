@@ -164,7 +164,7 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
           <div className="flex items-center gap-1.5 w-full justify-between">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = activeTab === item.id;
+              const isActive = item.id !== "home" && activeTab === item.id;
               return (
                 <button
                   key={item.id}
@@ -229,7 +229,7 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
                 <div className="p-3 space-y-1">
                   {navItems.map((item) => {
                     const Icon = item.icon;
-                    const isActive = activeTab === item.id;
+                    const isActive = item.id !== "home" && activeTab === item.id;
                     return (
                       <button
                         key={item.id}
