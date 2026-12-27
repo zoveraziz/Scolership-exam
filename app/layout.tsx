@@ -23,11 +23,11 @@ export const metadata: Metadata = {
       "৪র্থ থেকে ৮ম শ্রেণীর শিক্ষার্থীদের মেধা যাচাই ও বৃত্তি পরীক্ষা। ঘরে বসেই ২ মিনিটে অনলাইনে আবেদন, এডমিট কার্ড ডাউনলোড ও ফলাফল দেখুন।",
     images: [
       {
-        url: "/og-image.jpg",
+        url: "/og-scholarship.png",
         width: 1200,
         height: 630,
         alt: "Merit Scholarship Exam 2027 - The Students Welfare Foundation (SWF)",
-        type: "image/jpeg",
+        type: "image/png",
       },
     ],
   },
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     title: "দি স্টুডেন্টস ওয়েলফেয়ার ফাউন্ডেশন বৃত্তি পরীক্ষা ২০২৭",
     description:
       "৪র্থ থেকে ৮ম শ্রেণীর মেধা বৃত্তি পরীক্ষা। অনলাইন রেজিস্ট্রেশন, সিলেবাস, এডমিট কার্ড ও ফলাফল পোর্টাল।",
-    images: ["/og-image.jpg"],
+    images: ["/og-scholarship.png"],
   },
 };
 
