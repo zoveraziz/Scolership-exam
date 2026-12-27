@@ -158,24 +158,22 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
         </button>
       </div>
 
-      {/* Desktop Navigation Pill Bar */}
-      <nav className="hidden lg:block border-t border-slate-100 bg-slate-50/80 backdrop-blur-sm">
+      {/* Desktop Navigation Pill Bar (Clean Typography, No Icons) */}
+      <nav className="hidden lg:block border-t border-slate-100 bg-slate-50/90 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-1 overflow-x-auto">
-          <div className="flex items-center gap-1.5 w-full justify-between">
+          <div className="flex items-center gap-1 w-full justify-between">
             {navItems.map((item) => {
-              const Icon = item.icon;
               const isActive = item.id !== "home" && activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
+                  className={`px-3.5 py-2 rounded-xl text-[13px] xl:text-sm font-bold tracking-tight transition-all duration-200 whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? "bg-emerald-800 text-white shadow-sm shadow-emerald-900/20 font-bold"
-                      : "text-slate-600 hover:text-emerald-800 hover:bg-white/80 hover:shadow-sm"
+                      ? "bg-emerald-800 text-white shadow-sm shadow-emerald-900/20"
+                      : "text-slate-900 hover:text-emerald-800 hover:bg-emerald-50/80"
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-amber-300" : "text-emerald-600/70"}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -235,10 +233,10 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
                         key={item.id}
                         type="button"
                         onClick={() => handleNavClick(item.id)}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${
                           isActive
-                            ? "bg-emerald-800 text-white shadow-sm font-bold"
-                            : "text-slate-700 hover:bg-slate-50 hover:text-emerald-800"
+                            ? "bg-emerald-800 text-white shadow-sm"
+                            : "text-slate-800 hover:bg-emerald-50/70 hover:text-emerald-800"
                         }`}
                       >
                         <Icon className={`w-4 h-4 ${isActive ? "text-amber-300" : "text-emerald-600"}`} />
